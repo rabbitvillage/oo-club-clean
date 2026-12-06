@@ -1,0 +1,18 @@
+# 收款機替代系統（VM 112 裡面）：把模擬器畫面全螢幕顯示在 VM 自己的螢幕上（業主版-FR-027，規格 A11-2）
+# VM 內路徑：/etc/systemd/system/paydroid-screen.service
+# 這樣主機 qm screendump 與偵測機的畫面通道（QEMU 第二個 VNC unix socket）看到的就是模擬器畫面，不必走網路。
+# 檢視器只連 VM 內 127.0.0.1:5900（容器的 x11vnc），可操作（主機經 QMP 觸控 → 這個檢視器 → 模擬器）。
+[Unit]
+Description=pay-droid2 console shows the emulator screen
+After=paydroid.service
+Wants=paydroid.service
+# 模擬器容器重建時，舊連線不會自己斷，畫面會停在黑屏；所以跟著它一起重啟
+PartOf=paydroid.service
+
+[Service]
+ExecStart=/usr/bin/xinit /bin/sh -c "xset s off -dpms; xrandr -s 1280x800 2>/dev/null; while true; do xtigervncviewer -FullScreen -RemoteResize=0 -Shared=1 -SecurityTypes=None -MenuKey= 127.0.0.1:5900; sleep 3; done" -- :0 vt1 -nolisten tcp -nocursor
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

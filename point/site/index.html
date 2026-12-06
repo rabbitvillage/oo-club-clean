@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>點數儲值</title>
+  <meta name="description" content="用穩定幣或法幣儲值點數。">
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <!-- 樣式：base.css 是基本樣式（字級、顏色、按鈕、過場），point.css 是這一頁的版面。
+       這一頁不准載入任何外部的程式、字型、統計，也沒有寫在頁面裡的程式或樣式 -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/point.css">
+</head>
+<body>
+  <div class="dev-note" id="dev-note" hidden>開發模式：收款地址是假的、鏈是假的，不要真的轉帳。</div>
+  <header class="pt-top">
+    <div class="pt-top__brand">點數儲值</div>
+    <div class="pt-top__me" id="me"></div>
+  </header>
+  <main class="pt" id="app" aria-live="polite"></main>
+  <noscript><p class="pt">這一頁需要開啟 JavaScript 才能使用。</p></noscript>
+  <script src="js/point.js"></script>
+</body>
+</html>

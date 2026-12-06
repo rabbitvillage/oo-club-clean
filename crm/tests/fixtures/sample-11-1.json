@@ -1,0 +1,90 @@
+{
+  "format": "creator-leads",
+  "format_version": "1.0",
+  "batch": {
+    "batch_id": "x-collector-20261203-001",
+    "collector": "x-collector",
+    "collector_version": "0.5.0",
+    "generated_at": "2026-12-03T02:20:00Z",
+    "record_count": 3,
+    "campaign": "2026-12 台灣原創"
+  },
+  "records": [
+    {
+      "record_key": "r-0001",
+      "kind": "candidate",
+      "collected_at": "2026-12-03T02:10:00Z",
+      "accounts": [
+        {
+          "platform": "x",
+          "user_id": "1234567890123456789",
+          "handle": "example_creator",
+          "profile_url": "https://x.com/example_creator",
+          "display_name": "範例創作者",
+          "bio": "原創插畫 / 合作請見連結",
+          "followers_count": 12800,
+          "following_count": 310,
+          "posts_count": 2450,
+          "account_created_at": "2019-05-14T03:12:00Z"
+        },
+        {
+          "platform": "instagram",
+          "user_id": "2233445566",
+          "handle": "example.creator",
+          "profile_url": "https://www.instagram.com/example.creator/",
+          "followers_count": 5400
+        }
+      ],
+      "language": "zh-Hant",
+      "region_hint": "TW",
+      "topics": ["插畫", "原創角色"],
+      "link_pages": ["https://links.example.com/example_creator"],
+      "contacts": [
+        {
+          "type": "email",
+          "value": "biz@example.com",
+          "source": "link_page",
+          "source_url": "https://links.example.com/example_creator",
+          "for_business": true
+        },
+        {
+          "type": "telegram",
+          "value": "https://t.me/example_creator",
+          "source": "bio",
+          "source_url": "https://x.com/example_creator"
+        }
+      ],
+      "tier": "A",
+      "score": 82.5,
+      "score_breakdown": { "engagement": 27, "originality": 21, "zh_audience": 17, "monetization_signal": 10, "scale": 7.5 },
+      "reason_codes": ["has_monetization_link"],
+      "evidence": [{ "url": "https://x.com/example_creator/status/1", "note": "近期代表作" }]
+    },
+    {
+      "record_key": "r-0002",
+      "kind": "candidate",
+      "collected_at": "2026-12-03T02:12:30Z",
+      "accounts": [
+        {
+          "platform": "x",
+          "user_id": "2345678901234567890",
+          "handle": "sample_artist2",
+          "profile_url": "https://x.com/sample_artist2",
+          "display_name": "範例二號"
+        }
+      ],
+      "language": "mixed",
+      "tier": "C",
+      "score": 41
+    },
+    {
+      "record_key": "r-0003",
+      "kind": "suspected_minor",
+      "collected_at": "2026-12-03T02:15:00Z",
+      "accounts": [
+        { "platform": "x", "user_id": "3456789012345678901", "handle": "sample_acct03" }
+      ],
+      "minor_reason_codes": ["stated_age_under_18"]
+    }
+  ]
+}

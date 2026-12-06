@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>教学影片 · 标题卡</title>
+<!-- 教學影片的標題卡與「站方承諾」卡（業主版-FR-025）。錄影時用 file:// 打開，內容由網址的 #後面 帶進來（JSON，encodeURIComponent）。
+     樣式跟網站一樣走深色、乾淨：黑底、白字、一個橘色的強調。每一行依序淡入。 -->
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0b0b0d; color: #f5f5f7; overflow: hidden;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Heiti SC", sans-serif; -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: fixed; inset: -20%; background:
+    radial-gradient(40% 50% at 20% 15%, rgba(255,145,60,.16), transparent 70%),
+    radial-gradient(45% 55% at 85% 90%, rgba(90,120,255,.12), transparent 70%); }
+  main { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 0 120px; box-sizing: border-box; }
+  .kicker { font-size: 18px; letter-spacing: .28em; color: #ffb15c; font-weight: 600; margin-bottom: 18px; }
+  h1 { font-size: 58px; line-height: 1.2; margin: 0 0 18px; font-weight: 700; letter-spacing: .01em; }
+  .sub { font-size: 24px; color: rgba(245,245,247,.66); line-height: 1.6; max-width: 900px; }
+  ul { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 14px; max-width: 1040px; }
+  li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; font-size: 23px; line-height: 1.5; padding: 14px 20px;
+    border-radius: 16px; background: rgba(255,255,255,.055); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+  li i { font-style: normal; width: 30px; height: 30px; border-radius: 50%; background: #ffb15c; color: #111; display: grid; place-items: center;
+    font-size: 16px; font-weight: 700; margin-top: 2px; }
+  li small { display: block; font-size: 17px; color: rgba(245,245,247,.6); margin-top: 2px; }
+  /* 錄影程式呼叫 __go() 才開始淡入（剪接點就是第一拍）；每一行的延遲用「拍」算，跟配樂同一個拍子 */
+  .in { opacity: 0; transform: translateY(14px); }
+  body.go .in { animation: in .7s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes in { to { opacity: 1; transform: none; } }
+  .cols ul { grid-template-columns: 1fr 1fr; max-width: none; }
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+  const d = JSON.parse(decodeURIComponent(location.hash.slice(1) || '%7B%7D'));
+  const m = document.getElementById('m');
+  if (d.cols) document.body.classList.add('cols');
+  // 一拍幾秒（錄影程式帶進來）。標題列：上標 0 拍、大標 0.5 拍、說明 1 拍；清單從第 2 拍開始，每 every 拍一行
+  const beat = d.beat || 0.625;
+  let n = 0;
+  const add = (html, cls) => { const el = document.createElement('div'); el.className = 'in ' + (cls || ''); el.style.animationDelay = (n++ * 0.5 * beat) + 's'; el.innerHTML = html; m.appendChild(el); return el; };
+  if (d.kicker) add(d.kicker, 'kicker');
+  if (d.title) add('<h1>' + d.title + '</h1>');
+  if (d.sub) add('<div class="sub">' + d.sub + '</div>');
+  if (d.items) {
+    const ul = document.createElement('ul'); m.appendChild(ul);
+    d.items.forEach((it, i) => {
+      const li = document.createElement('li'); li.className = 'in'; li.style.animationDelay = ((2 + i * (d.every || 1)) * beat) + 's';
+      li.innerHTML = '<i>' + (d.mark || (i + 1)) + '</i><div>' + it[0] + (it[1] ? '<small>' + it[1] + '</small>' : '') + '</div>';
+      ul.appendChild(li);
+    });
+  }
+  window.__go = () => document.body.classList.add('go');
+  window.__ready = true;
+</script>
+</body>
+</html>

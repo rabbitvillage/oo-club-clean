@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>儲值 · OO影視站（樣板）</title>
+  <!-- 儲值頁 point.example.com 的靜態樣板（P0，只給使用者看樣子，不接後台）。
+       ?s=pick：選點數包與鏈；?s=pay：付款中；?s=done：已入點。
+       樣式沿用 club 的 glass.css；這一頁自己的樣式之後會變成 point 的 point.css -->
+  <link rel="stylesheet" href="../../site/css/glass.css">
+  <style>
+    .pt-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 var(--pad); background: rgba(11, 11, 12, .72); -webkit-backdrop-filter: blur(40px) saturate(150%); backdrop-filter: blur(40px) saturate(150%); }
+    .pt-top__brand { font-size: var(--t-brand); font-weight: 600; }
+    .pt-top__brand span { margin-left: 8px; font-weight: 400; color: var(--ink-2); }
+    .pt-top__me { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: var(--t-small); color: var(--ink-2); }
+    .pt-top__me b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .pt-top__back { font-size: var(--t-small); color: var(--ink-2); }
+
+    .pt { max-width: 720px; margin: 0 auto; padding: 48px var(--pad) 96px; }
+    .pt h1 { font-size: var(--t-hero); line-height: 1.15; letter-spacing: -.01em; }
+    .pt__lead { margin-top: 12px; color: var(--ink-2); }
+
+    .steps { display: flex; gap: 24px; margin-top: 32px; font-size: var(--t-small); color: var(--ink-3); }
+    .steps li { display: flex; align-items: center; gap: 8px; list-style: none; }
+    .steps i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--fill); font-style: normal; font-weight: 600; }
+    .steps .is-on { color: var(--ink); }
+    .steps .is-on i { background: #fff; color: #000; }
+    .steps .is-done i { background: var(--fill-2); color: var(--ink); }
+
+    .blk { margin-top: 48px; }
+    .blk h2 { font-size: var(--t-title); line-height: 1.3; }
+    .blk__note { margin-top: 6px; font-size: var(--t-small); color: var(--ink-2); }
+
+    .packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+    .pack { display: flex; flex-direction: column; gap: 4px; padding: 20px; border-radius: var(--r-box); background: var(--fill); transition: var(--t-ui); }
+    .pack:active { scale: .97; }
+    .pack.is-on { outline: 2px solid #fff; outline-offset: -2px; }
+    .pack__pts { font-size: var(--t-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .pack__pts small { margin-left: 4px; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
+    .pack__bonus { font-size: var(--t-small); color: var(--ink); min-height: 20px; }
+    .pack__price { margin-top: 12px; font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .pack__price b { font-size: var(--t-body); color: var(--ink); font-weight: 600; margin-right: 4px; }
+
+    .coin { width: 240px; margin-top: 20px; }
+    .chains { display: grid; gap: 8px; margin-top: 16px; }
+    .chain { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; border-radius: var(--r-box); background: var(--fill); transition: var(--t-ui); }
+    .chain:active { scale: .985; }
+    .chain__dot { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink-3); }
+    .chain.is-on .chain__dot { box-shadow: inset 0 0 0 5px #fff; }
+    .chain.is-on { outline: 1px solid var(--ink-3); outline-offset: -1px; }
+    .chain__name { font-weight: 600; }
+    .chain__name small { margin-left: 6px; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
+    .chain__fee { font-size: var(--t-small); color: var(--ink-2); text-align: right; }
+    .chain.is-off { color: var(--ink-4); cursor: default; }
+    .chain.is-off .chain__name small, .chain.is-off .chain__fee { color: var(--ink-4); }
+    .chain.is-off .chain__dot { box-shadow: inset 0 0 0 2px var(--ink-4); }
+
+    .sum { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .1); }
+    .sum dl { display: grid; gap: 6px; }
+    .sum dt { font-size: var(--t-small); color: var(--ink-2); }
+    .sum dd { font-size: var(--t-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .sum dd small { margin-left: 6px; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
+    .sum .btn { min-width: 200px; }
+    .sum__hint { margin-top: 12px; font-size: var(--t-small); color: var(--ink-3); }
+
+    /* 付款 */
+    .pay { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 32px; margin-top: 32px; padding: 28px; border-radius: var(--r-box); background: var(--fill); }
+    .qr { width: 216px; height: 216px; padding: 12px; border-radius: var(--r-ctl); background: #fff; }
+    .qr canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+    .qr__cap { margin-top: 8px; font-size: var(--t-small); color: var(--ink-3); text-align: center; }
+    .pay__rows { display: grid; gap: 20px; align-content: start; }
+    .pay__k { font-size: var(--t-small); color: var(--ink-2); }
+    .pay__v { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+    .pay__amt { font-size: var(--t-hero); line-height: 1.1; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+    .pay__amt small { margin-left: 8px; font-size: var(--t-body); font-weight: 400; color: var(--ink-2); }
+    .pay__amt em { font-style: normal; text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 6px; }
+    .pay__warn { margin-top: 6px; font-size: var(--t-small); color: var(--ink-2); }
+    .addr { font: 500 var(--t-body)/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink-2); overflow-wrap: anywhere; }
+    .addr b { color: var(--ink); font-weight: 600; }
+    .copy { flex: none; height: 32px; padding: 0 12px; border-radius: var(--r-sm); background: var(--fill-2); font-size: var(--t-small); font-weight: 600; transition: var(--t-ui); }
+    .copy:active { scale: .96; }
+    .pay__chain b { font-weight: 600; }
+    .pay__chain span { margin-left: 8px; font-size: var(--t-small); color: var(--ink-2); }
+    .left { font-variant-numeric: tabular-nums; }
+
+    .track { display: grid; gap: 0; margin-top: 32px; }
+    .tr { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; padding-bottom: 20px; }
+    .tr:last-child { padding-bottom: 0; }
+    .tr::before { content: ""; position: absolute; left: 11px; top: 26px; bottom: 2px; width: 2px; background: var(--fill-2); }
+    .tr:last-child::before { display: none; }
+    .tr__dot { width: 24px; height: 24px; border-radius: 50%; background: var(--fill); box-shadow: inset 0 0 0 2px var(--fill-2); }
+    .tr.is-now .tr__dot { background: #fff; box-shadow: none; }
+    .tr.is-done .tr__dot { background: var(--fill-2); box-shadow: none; display: grid; place-items: center; }
+    .tr.is-done .tr__dot::after { content: ""; width: 9px; height: 5px; border: solid var(--ink); border-width: 0 0 2px 2px; rotate: -45deg; translate: 0 -1px; }
+    .tr__t { font-weight: 600; color: var(--ink-3); }
+    .tr.is-now .tr__t, .tr.is-done .tr__t { color: var(--ink); }
+    .tr__s { font-size: var(--t-small); color: var(--ink-2); }
+
+    .pay__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; font-size: var(--t-small); color: var(--ink-3); }
+    .pay__foot .text-btn { color: var(--ink-2); }
+    .pay__foot .grow { margin-left: auto; }
+
+    .done { margin-top: 32px; padding: 32px 28px; border-radius: var(--r-box); background: var(--fill); }
+    .done__num { font-size: var(--t-hero); line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .done__num small { margin-left: 8px; font-size: var(--t-body); font-weight: 400; color: var(--ink-2); }
+    .done__was { margin-top: 8px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .done .btn { margin-top: 24px; }
+
+    .orders { margin-top: 16px; }
+    .ord { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); list-style: none; }
+    .ord__what { font-weight: 400; }
+    .ord__st { text-align: right; font-size: var(--t-small); }
+    .ord__sub, .ord__tx { font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .ord__tx { text-align: right; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    .ord__st.is-wait { color: var(--ink-2); }
+    .ord__st.is-hand { color: #ffd60a; }
+
+    @media (max-width: 900px) {
+      .pt-top { height: 56px; }
+      .pt-top__brand span, .pt-top__back { display: none; }
+      .pt { padding-top: 28px; }
+      .steps { gap: 14px; }
+      .steps li span { display: none; }
+      .steps .is-on span { display: inline; }
+      .packs { grid-template-columns: 1fr; gap: 10px; }
+      .pack { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 16px 18px; }
+      .pack__bonus { min-height: 0; }
+      .pack__price { margin: 0 0 0 auto; }
+      .coin { width: 100%; }
+      .chain__fee { grid-column: 2 / -1; text-align: left; margin-top: -4px; }
+      .sum { flex-direction: column; align-items: stretch; }
+      .sum .btn { width: 100%; }
+      .pay { grid-template-columns: 1fr; padding: 20px; gap: 24px; justify-items: stretch; }
+      .qr { margin: 0 auto; width: 200px; height: 200px; }
+      .pay__foot .grow { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="pt-top">
+    <div class="pt-top__brand">OO影視站<span>儲值</span></div>
+    <div class="pt-top__me"><span class="avatar">小</span>小明<span>·</span><b id="bal">4,400</b>點</div>
+    <a class="pt-top__back" href="#">回到 club</a>
+  </header>
+  <main class="pt" id="app"></main>
+
+  <script>
+  (function () {
+    const s = new URLSearchParams(location.search).get('s') || 'pick';
+    const app = document.querySelector('#app');
+    const steps = (n) => `<ol class="steps">${['選點數包', '選幣別與鏈', '付款'].map((t, i) =>
+      `<li class="${i + 1 === n ? 'is-on' : i + 1 < n ? 'is-done' : ''}"><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ol>`;
+    const orders = `<section class="blk"><h2>我的儲值紀錄</h2>
+      <ol class="orders">
+        <li class="ord"><span class="ord__what">1,000 點</span><span class="ord__st is-wait">${s === 'done' ? '已入點' : '等待付款'}</span>
+          <span class="ord__sub">2026.11.21 21:40 · BNB Chain · 10.0137 USDT</span><span class="ord__tx">${s === 'done' ? '0x8f2c…41ad' : '—'}</span></li>
+        <li class="ord"><span class="ord__what">500 點</span><span class="ord__st">已入點</span>
+          <span class="ord__sub">2026.11.18 10:12 · TRON · 5.0042 USDT</span><span class="ord__tx">7c1e9b…d03f</span></li>
+        <li class="ord"><span class="ord__what">500 點</span><span class="ord__st is-hand">金額不符，業主處理中</span>
+          <span class="ord__sub">2026.11.15 23:05 · Solana · 5.0091 USDC</span><span class="ord__tx">4Ky8…Qm2w</span></li>
+      </ol></section>`;
+
+    if (s === 'pick') {
+      app.innerHTML = `<h1>儲值點數</h1>
+        <p class="pt__lead">用 USDT 或 USDC 付款，錢直接轉到業主的錢包，鏈上確認後自動入點。點數永久有效，用了就不退。</p>
+        ${steps(2)}
+        <section class="blk"><h2>點數包</h2>
+          <div class="packs">
+            <button class="pack" type="button"><span class="pack__pts">500<small>點</small></span><span class="pack__bonus"></span><span class="pack__price"><b>5</b>USDT／USDC</span></button>
+            <button class="pack is-on" type="button"><span class="pack__pts">1,000<small>點</small></span><span class="pack__bonus"></span><span class="pack__price"><b>10</b>USDT／USDC</span></button>
+            <button class="pack" type="button"><span class="pack__pts">5,000<small>點</small></span><span class="pack__bonus">加送 300 點</span><span class="pack__price"><b>50</b>USDT／USDC</span></button>
+          </div>
+        </section>
+        <section class="blk"><h2>幣別與鏈</h2>
+          <p class="blk__note">選你錢包裡有的。轉帳時鏈要選一樣的，轉錯鏈無法自動入點。</p>
+          <div class="seg coin" role="tablist"><span class="seg__blob" style="width:calc(50% - 3px);translate:3px 0"></span>
+            <button class="seg__item is-on" type="button">USDT</button><button class="seg__item" type="button">USDC</button></div>
+          <div class="chains">
+            <button class="chain" type="button"><span class="chain__dot"></span><span class="chain__name">TRON<small>TRC-20</small></span><span class="chain__fee">只收 USDT</span></button>
+            <button class="chain is-on" type="button"><span class="chain__dot"></span><span class="chain__name">BNB Chain<small>BEP-20</small></span><span class="chain__fee">手續費低</span></button>
+            <button class="chain" type="button"><span class="chain__dot"></span><span class="chain__name">Solana<small>SPL</small></span><span class="chain__fee">手續費低、入帳快</span></button>
+            <button class="chain" type="button"><span class="chain__dot"></span><span class="chain__name">Ethereum<small>ERC-20</small></span><span class="chain__fee">手續費可能好幾美元，小額不划算</span></button>
+          </div>
+        </section>
+        <div class="sum">
+          <dl><dt>得到</dt><dd>1,000<small>點</small></dd><dt style="margin-top:8px">要付</dt><dd>約 10<small>USDT · BNB Chain</small></dd></dl>
+          <button class="btn btn--primary" type="button">建立訂單</button>
+        </div>
+        <p class="sum__hint">下一步會給你精確的金額（多幾位小數，用來辨識是你這一筆）與收款地址，30 分鐘內有效。</p>
+        ${orders}`;
+    } else if (s === 'pay') {
+      app.innerHTML = `<h1>付款</h1>
+        <p class="pt__lead">在你的錢包轉出下面的金額。看到轉帳之後，這一頁會自己更新，不用重新整理。</p>
+        ${steps(3)}
+        <section class="pay">
+          <div><div class="qr"><canvas id="qr" width="29" height="29"></canvas></div><p class="qr__cap">用錢包掃描（樣板示意）</p></div>
+          <div class="pay__rows">
+            <div><div class="pay__k">轉帳金額</div>
+              <div class="pay__v"><span class="pay__amt">10.0<em>137</em><small>USDT</small></span><button class="copy" type="button">複製</button></div>
+              <p class="pay__warn">小數也要一模一樣。少了、多了都無法自動入點。</p></div>
+            <div><div class="pay__k">鏈</div><div class="pay__v pay__chain"><b>BNB Chain</b><span>BEP-20，只能用這條鏈</span></div></div>
+            <div><div class="pay__k">收款地址</div>
+              <div class="pay__v"><span class="addr"><b>0x5c3A</b>e91b04D7f2a8C6E13b9F07d4A2c8<b>e64F1a</b></span><button class="copy" type="button">複製</button></div>
+              <p class="pay__warn">貼到錢包之後，核對前 6 碼與後 6 碼。</p></div>
+          </div>
+        </section>
+        <div class="track">
+          <div class="tr is-now"><span class="tr__dot"></span><div><div class="tr__t">等待付款</div><div class="tr__s">剩 <span class="left">27:41</span>，時間到這筆訂單就失效</div></div></div>
+          <div class="tr"><span class="tr__dot"></span><div><div class="tr__t">看到轉帳，等鏈上確認</div><div class="tr__s">BNB Chain 要 15 次確認，通常 1 分鐘內</div></div></div>
+          <div class="tr"><span class="tr__dot"></span><div><div class="tr__t">已入點</div><div class="tr__s">1,000 點加到你的帳號，club 立刻看得到</div></div></div>
+        </div>
+        <div class="pay__foot"><span>訂單 P-20261121-7K3Q</span><button class="text-btn" type="button">已經轉了？貼上交易雜湊</button><button class="text-btn grow" type="button">取消這筆訂單</button></div>`;
+      // 樣板用的假 QR：只是格子，掃不出東西（正式版在瀏覽器本地產生真的 QR）
+      const c = document.querySelector('#qr').getContext('2d'); let x = 7;
+      const rnd = () => ((x = (x * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+      const eye = (a, b) => { c.fillRect(a, b, 7, 7); c.clearRect(a + 1, b + 1, 5, 5); c.fillRect(a + 2, b + 2, 3, 3); };
+      for (let i = 0; i < 29; i++) for (let j = 0; j < 29; j++) if (rnd() > .52) c.fillRect(i, j, 1, 1);
+      [[0, 0], [22, 0], [0, 22]].forEach(([a, b]) => { c.clearRect(a - 1, b - 1, 9, 9); eye(a, b); });
+    } else {
+      app.innerHTML = `<h1>已入點</h1>
+        <p class="pt__lead">謝謝。點數已經加到你的帳號。</p>
+        ${steps(4)}
+        <section class="done">
+          <div class="done__num">+1,000<small>點</small></div>
+          <p class="done__was">餘額 4,400 → 5,400 點 · 交易 0x8f2c…41ad</p>
+          <a class="btn btn--primary" href="#">回到 club</a>
+        </section>
+        ${orders}`;
+      document.querySelector('#bal').textContent = '5,400';
+    }
+  })();
+  </script>
+</body>
+</html>

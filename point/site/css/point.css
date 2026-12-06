@@ -1,0 +1,190 @@
+/* ==========================================================
+   點數儲值的版面（業主版-FR-006、FR-008）
+   ----------------------------------------------------------
+   字級五種、間距 4 的倍數、一個畫面一顆白色主按鈕、沒有陰影（見 base.css 開頭）。
+   過場：選點數包、選鏈、切幣別、切付款方式都是原地滑過去；換付款方式時下面那一塊形變過去；
+   「建立訂單」的按鈕擴張成付款卡片，付款卡片再變成「已入點」（view-transition-name: pay）。
+   ========================================================== */
+
+.pt-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 var(--pad); background: rgba(11, 11, 12, .72); -webkit-backdrop-filter: blur(40px) saturate(150%); backdrop-filter: blur(40px) saturate(150%); view-transition-name: top; }
+.pt-top__brand { font-size: var(--t-brand); font-weight: 600; white-space: nowrap; }
+.pt-top__me { margin-left: auto; display: flex; align-items: center; gap: 10px; min-width: 0; font-size: var(--t-small); color: var(--ink-2); white-space: nowrap; }
+.pt-top__me b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* 餘額換數字：新的數字由下往上淡入（不用形變：0 → 5,300 寬度不同，形變會把舊數字拉成一大片） */
+.pt-top__me b.is-new { display: inline-block; animation: bal-in var(--dur-3) var(--ease) both; }
+@keyframes bal-in { from { opacity: 0; translate: 0 6px; } }
+.dev-note { padding: 8px var(--pad); background: #3a2d00; color: #ffd60a; font-size: var(--t-small); text-align: center; }
+
+.pt { max-width: 720px; margin: 0 auto; padding: 48px var(--pad) 96px; }
+.pt h1 { font-size: var(--t-hero); line-height: 1.15; letter-spacing: -.01em; }
+.pt__lead { margin-top: 12px; color: var(--ink-2); }
+.pt .btn--quiet { background: var(--fill); color: var(--ink); }
+@media (hover: hover) { .pt .btn--quiet:hover:not(:disabled) { background: var(--fill-2); } }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn:disabled:active { scale: 1; }
+
+/* 三個步驟 */
+.steps { display: flex; gap: 24px; margin-top: 32px; font-size: var(--t-small); color: var(--ink-3); }
+.steps li { display: flex; align-items: center; gap: 8px; list-style: none; transition: color var(--dur-2) ease; }
+.steps i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--fill); font-style: normal; font-weight: 600; transition: background-color var(--dur-2) ease, color var(--dur-2) ease; }
+.steps .is-on { color: var(--ink); }
+.steps .is-on i { background: #fff; color: #000; }
+.steps .is-done i { background: var(--fill-2); color: var(--ink); }
+
+.blk { margin-top: 48px; }
+.blk h2 { font-size: var(--t-title); line-height: 1.3; }
+.blk__note { margin-top: 6px; font-size: var(--t-small); color: var(--ink-2); }
+
+/* 點數包：選中的那一張外框從透明變白（不是瞬間出現） */
+.packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+.pack { display: flex; flex-direction: column; gap: 4px; padding: 20px; border-radius: var(--r-box); background: var(--fill); outline: 2px solid transparent; outline-offset: -2px; transition: var(--t-ui), outline-color var(--dur-2) ease; }
+.pack:active { scale: .97; }
+@media (hover: hover) { .pack:hover { background: var(--fill-2); } }
+.pack.is-on { outline-color: #fff; }
+.pack__pts { font-size: var(--t-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pack__pts small { margin-left: 4px; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
+.pack__bonus { font-size: var(--t-small); color: var(--ink); min-height: 20px; }
+.pack__price { margin-top: 12px; font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pack__price b { font-size: var(--t-body); color: var(--ink); font-weight: 600; margin-right: 4px; }
+
+/* 切換鈕（付款方式、幣別）：底色滑過去（--x 與寬度由程式量出來） */
+.coin { width: 240px; margin-top: 20px; }
+.coin .seg__blob, .methods .seg__blob { translate: var(--x, 3px) 0; }
+.methods { margin-top: 20px; max-width: 480px; }
+/* 付款方式下面那一塊：換方式時高度平滑變化、新內容淡入（point.js 的 setGroup） */
+.panel.is-swap { overflow: hidden; transition: height var(--dur-3) var(--ease); }
+.panel.is-swap > * { animation: panel-in var(--dur-3) var(--ease) both; }
+/* 價格、要付的金額換字時淡入（point.js 的 swap） */
+.is-fresh { animation: fade var(--dur-2) ease both; }
+@keyframes panel-in { from { opacity: 0; translate: 0 6px; } }
+
+/* 鏈：圓點從空心變實心、外框淡入 */
+.chains { display: grid; gap: 8px; margin-top: 16px; }
+.chain { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; border-radius: var(--r-box); background: var(--fill); outline: 1px solid transparent; outline-offset: -1px; transition: var(--t-ui), outline-color var(--dur-2) ease; }
+.chain:active:not(:disabled) { scale: .985; }
+@media (hover: hover) { .chain:hover:not(:disabled) { background: var(--fill-2); } }
+.chain__dot { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink-3); transition: box-shadow var(--dur-2) var(--ease); }
+.chain.is-on .chain__dot { box-shadow: inset 0 0 0 5px #fff; }
+.chain.is-on { outline-color: var(--ink-3); }
+.chain__name { font-weight: 600; }
+.chain__name small { margin-left: 6px; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
+.chain__fee { font-size: var(--t-small); color: var(--ink-2); text-align: right; }
+.chain:disabled { color: var(--ink-4); cursor: default; }
+.chain:disabled .chain__name small, .chain:disabled .chain__fee { color: var(--ink-4); }
+.chain:disabled .chain__dot { box-shadow: inset 0 0 0 2px var(--ink-4); }
+
+.sum { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .1); }
+.sum dl { display: grid; gap: 6px; }
+.sum dt { font-size: var(--t-small); color: var(--ink-2); }
+.sum dt + dd + dt { margin-top: 8px; }
+.sum dd { font-size: var(--t-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sum dd small { margin-left: 6px; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
+.sum .btn { min-width: 200px; }
+.sum__hint { margin-top: 12px; font-size: var(--t-small); color: var(--ink-3); }
+.err { margin-top: 12px; font-size: var(--t-small); color: #ff6961; }
+
+/* 「建立訂單」按下去：按鈕擴張成付款卡片；付款卡片之後變成「已入點」 */
+.vt-pay { view-transition-name: pay; }
+::view-transition-group(pay) { overflow: hidden; border-radius: var(--r-box); }
+/* 舊的那張（按鈕或付款卡片）很快淡掉、新的跟著淡入：不這樣做，按鈕上的「建立訂單」會被放大成一大片疊在卡片上（逐格錄影看到的） */
+::view-transition-old(pay) { animation-duration: var(--dur-1); }
+::view-transition-new(pay) { animation-duration: var(--dur-2); }
+
+/* 付款 */
+.pay { display: grid; gap: 20px; margin-top: 32px; padding: 28px; border-radius: var(--r-box); background: var(--fill); }
+.pay__k { font-size: var(--t-small); color: var(--ink-2); }
+.pay__v { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.pay__amt { font-size: var(--t-hero); line-height: 1.1; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.pay__amt small { margin-left: 8px; font-size: var(--t-body); font-weight: 400; color: var(--ink-2); }
+.pay__amt em { font-style: normal; text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 6px; }
+.pay__warn { margin-top: 6px; font-size: var(--t-small); color: var(--ink-2); }
+.addr { font: 500 var(--t-body)/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink-2); overflow-wrap: anywhere; }
+.addr b { color: var(--ink); font-weight: 600; }
+.copy { flex: none; min-width: 64px; height: 32px; padding: 0 12px; border-radius: var(--r-sm); background: var(--fill-2); font-size: var(--t-small); font-weight: 600; text-align: center; transition: var(--t-ui); }
+.copy:active { scale: .96; }
+.copy.is-done { color: var(--ink-2); }
+.pay__chain b { font-weight: 600; }
+.pay__chain span { font-size: var(--t-small); color: var(--ink-2); }
+.left { font-variant-numeric: tabular-nums; }
+
+/* 進度：一格一格亮起來（底色與文字都有過渡） */
+.track { display: grid; margin-top: 32px; }
+.tr { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; padding-bottom: 20px; }
+.tr:last-child { padding-bottom: 0; }
+.tr::before { content: ""; position: absolute; left: 11px; top: 26px; bottom: 2px; width: 2px; background: var(--fill-2); }
+.tr:last-child::before { display: none; }
+.tr__dot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--fill); box-shadow: inset 0 0 0 2px var(--fill-2); transition: background-color var(--dur-3) ease, box-shadow var(--dur-3) ease; }
+.tr.is-now .tr__dot { background: #fff; box-shadow: none; }
+.tr.is-done .tr__dot { background: var(--fill-2); box-shadow: none; }
+.tr.is-done .tr__dot::after { content: ""; width: 9px; height: 5px; border: solid var(--ink); border-width: 0 0 2px 2px; rotate: -45deg; translate: 0 -1px; animation: fade var(--dur-2) ease both; }
+.tr__t { font-weight: 600; color: var(--ink-3); transition: color var(--dur-3) ease; }
+.tr.is-now .tr__t, .tr.is-done .tr__t { color: var(--ink); }
+.tr__s { font-size: var(--t-small); color: var(--ink-2); }
+.tr.is-bad .tr__dot { background: #ffd60a; box-shadow: none; }
+
+.pay__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; font-size: var(--t-small); color: var(--ink-3); }
+.pay__foot .text-btn { color: var(--ink-2); }
+.pay__foot .grow { margin-left: auto; }
+.pay__foot .text-btn:hover { color: var(--ink); }
+
+.done { margin-top: 32px; padding: 32px 28px; border-radius: var(--r-box); background: var(--fill); }
+.done__num { font-size: var(--t-hero); line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.done__num small { margin-left: 8px; font-size: var(--t-body); font-weight: 400; color: var(--ink-2); }
+.done__was { margin-top: 8px; color: var(--ink-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.done .btn { margin-top: 24px; }
+.done__acts { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* 我的儲值紀錄：沒付的那幾張可以按，回到付款畫面 */
+.orders { margin-top: 16px; }
+.ord { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; width: 100%; padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); list-style: none; text-align: left; transition: var(--t-ui); }
+button.ord:active { scale: .99; }
+@media (hover: hover) { button.ord:hover .ord__what { text-decoration: underline; text-underline-offset: 3px; } }
+.ord__st { text-align: right; font-size: var(--t-small); }
+.ord__sub, .ord__tx { font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ord__tx { text-align: right; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.ord__st.is-wait { color: var(--ink-2); }
+.ord__st.is-bad { color: #ffd60a; }
+.ord__st.is-off { color: var(--ink-3); }
+
+/* 尚未開放的標籤 */
+.tag { display: inline-flex; align-items: center; height: 20px; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: var(--fill-2); font-size: 12px; font-weight: 600; color: var(--ink-2); vertical-align: 2px; white-space: nowrap; }
+.tag--ok { background: #fff; color: #000; }
+
+/* 法幣：一塊說明（接通之後在這裡列出金流的付款方式） */
+.fiat { margin-top: 16px; padding: 20px; border-radius: var(--r-box); background: var(--fill); }
+.fiat__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fiat__name { font-weight: 600; }
+.fiat__name small { margin-left: 6px; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
+.fiat__note { margin-top: 8px; font-size: var(--t-small); color: var(--ink-2); }
+
+/* 直接打開時：怎麼儲值、點數包、全部的付款方式（只看，不能選） */
+.how { display: grid; gap: 16px; margin-top: 32px; list-style: none; }
+.how li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; }
+.how i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fill-2); font-style: normal; font-weight: 600; font-size: var(--t-small); }
+.how b { display: block; font-weight: 600; }
+.how span { font-size: var(--t-small); color: var(--ink-2); }
+.packs--show .pack { cursor: default; }
+.mlist { display: grid; margin-top: 16px; list-style: none; }
+.mlist li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); font-size: var(--t-small); }
+.mlist b { font-weight: 600; font-size: var(--t-body); }
+.mlist span { color: var(--ink-2); align-self: center; }
+
+@media (max-width: 900px) {
+  .pt-top { height: 56px; gap: 12px; }
+  .pt { padding-top: 28px; }
+  .steps { gap: 14px; }
+  .steps li span { display: none; }
+  .steps .is-on span { display: inline; }
+  .packs { grid-template-columns: 1fr; gap: 10px; }
+  .pack { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 16px 18px; }
+  .pack__bonus { min-height: 0; }
+  .pack__price { margin: 0 0 0 auto; }
+  .coin { width: 100%; }
+  .chain__fee { grid-column: 2 / -1; text-align: left; margin-top: -4px; }
+  .methods { max-width: none; }
+  .mlist li { grid-template-columns: 1fr; gap: 2px; }
+  .sum { flex-direction: column; align-items: stretch; }
+  .sum .btn { width: 100%; }
+  .pay { padding: 20px; }
+  .pay__foot .grow { margin-left: 0; }
+}

@@ -1,0 +1,414 @@
+/* ==========================================================
+   會員制度的畫面（業主版-FR-003）：創作者頁、方案卡、我的等級
+   ----------------------------------------------------------
+   和網站其他地方同一套規矩（見 glass.css 開頭）：字級只有五種、間距是 4 的倍數、
+   一個畫面只有一顆白色主按鈕、沒有陰影與反光、紅色只給直播。
+   ========================================================== */
+
+/* 安靜的按鈕（和播放頁的同一種；創作者頁不載入 watch.css，所以這裡再寫一次） */
+.btn--quiet { background: var(--fill); color: var(--ink); }
+@media (hover: hover) { .btn--quiet:hover:not(:disabled) { background: var(--fill-2); } }
+.btn:disabled { color: var(--ink-2); cursor: default; }
+.btn:disabled:active { scale: 1; }
+
+/* ---------- 創作者頁的開頭：頭像、名稱、追蹤 ---------- */
+.creator { padding: 96px var(--pad) 0 var(--content-left); }
+.creator__head { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; column-gap: 20px; align-items: center; }
+.creator__avatar { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--fill-2); font-size: var(--t-title); font-weight: 600; }
+/* 頭像放了圖（業主版-FR-013 查核點 2）：填滿那個圓。創作者頁與創作者清單的卡片都用 */
+.creator__avatar.has-pic, .ccard__avatar.has-pic { overflow: hidden; }
+.creator__avatar.has-pic img, .ccard__avatar.has-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.creator__name { font-size: var(--t-hero); line-height: 1.15; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.creator__facts { margin-top: 8px; font-size: var(--t-small); color: var(--ink-2); }
+.creator__acts { display: flex; align-items: center; gap: 12px; }
+.creator__mine { font-size: var(--t-small); color: var(--ink-2); }
+.creator__about { max-width: 640px; margin-top: 24px; color: var(--ink-2); white-space: pre-line; overflow-wrap: anywhere; }
+.follow .ic { width: 16px; height: 16px; }
+
+/* ---------- 我在這裡的等級：一行字、一條進度、還差幾分 ---------- */
+.level { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; max-width: 640px; margin-top: 24px; padding: 16px 20px; border-radius: var(--r-box); background: var(--fill); }
+.level__name { font-weight: 600; }
+.level__bar { flex: 1 1 160px; height: 4px; border-radius: 2px; background: var(--fill-2); overflow: hidden; }
+.level__bar i { display: block; height: 100%; border-radius: 2px; background: #fff; }
+.level__need { font-size: var(--t-small); color: var(--ink-2); }
+.level.is-grey .level__bar i { background: var(--ink-3); }
+
+/* ---------- 方案卡：由低到高排，高的包含低的 ---------- */
+.plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 24px; }
+.plan { display: flex; flex-direction: column; min-height: 288px; padding: 24px; border-radius: var(--r-box); background: var(--fill); }
+/* 現在用的方案：細細的一圈框線（不是陰影） */
+.plan.is-mine { outline: 1px solid var(--ink-3); outline-offset: -1px; }
+.plan__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.plan__name { font-size: var(--t-title); line-height: 1.3; font-weight: 600; }
+.plan__tag { font-size: var(--t-small); font-weight: 600; white-space: nowrap; }
+.plan__price { margin-top: 16px; font-size: var(--t-small); color: var(--ink-2); }
+.plan__price b { margin-right: 4px; font-size: var(--t-title); font-weight: 600; color: var(--ink); }
+.plan__more { margin-top: 4px; font-size: var(--t-small); color: var(--ink-2); }
+.plan__about { flex: 1; margin-top: 16px; color: var(--ink-2); overflow-wrap: anywhere; }
+.plan__unlock { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: var(--t-small); }
+.plan__unlock .ic { width: 14px; height: 14px; color: var(--ink-2); }
+.plan__until { margin-top: 4px; font-size: var(--t-small); color: var(--ink-2); }
+.plan .btn { margin-top: 24px; }
+/* 方案卡換內容時（買了、升級了）：和影片卡片同一個做法，只拿「變化後」那一張去移動縮放，
+   不做新舊兩張交疊淡化（卡片少了一行字時，新舊兩張的字會疊在一起出現重影） */
+::view-transition-old(*.plan) { animation: none; opacity: 0; }
+::view-transition-new(*.plan) { animation: none; }
+/* 方案還在向後台要的時候，先放三張留位 */
+.plan.is-skel { gap: 0; }
+.plan.is-skel .skel__line--title { width: 40%; }
+
+@media (max-width: 900px) {
+  .creator { padding-top: 40px; }
+  .creator__head { grid-template-columns: 56px minmax(0, 1fr); column-gap: 16px; }
+  .creator__avatar { width: 56px; height: 56px; }
+  /* 三顆按鈕（訂閱、追蹤、打賞）排不下就換行（業主版-FR-023） */
+  .creator__acts { grid-column: 1 / -1; margin-top: 16px; flex-wrap: wrap; gap: 8px; }
+  .plans { grid-template-columns: 1fr; gap: 16px; }
+  .plan { min-height: 0; }
+  /* 兩個以上方案：改成可以左右滑的一排，一張約佔畫面寬的八成、滑動會對齊（業主版-FR-023；原本直的疊三張，一張就半個畫面）。
+     貼到外框兩邊再往裡縮：滑的時候卡片不會在邊上被切一刀，下一張露出一點表示後面還有 */
+  .plans:has(> .plan:nth-child(2)) { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--pad)); padding: 2px var(--pad); scroll-padding-inline: var(--pad); }
+  .plans:has(> .plan:nth-child(2))::-webkit-scrollbar { display: none; }
+  .plans:has(> .plan:nth-child(2)) > .plan { flex: none; width: min(80vw, 340px); scroll-snap-align: start; }
+}
+
+/* ---------- 客製影片卡（業主版-FR-026）：方案那一排的下面、整排寬；和方案卡同一種底色與圓角（自訂顏色的頁面跟著換） ----------
+   左邊是說明與起價，右邊是「提出需求」；手機上排成上下，按鈕整排寬。不是 .plan（快速跳轉、訂閱列只數方案卡） */
+.ccustom { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 24px; border-radius: var(--r-box); background: var(--fill); }
+.plans + .ccustom { margin-top: 24px; }
+.ccustom__text { min-width: 0; }
+.ccustom__name { font-size: var(--t-title); line-height: 1.3; font-weight: 600; margin-bottom: 8px; }
+.ccustom__note { max-width: 640px; color: var(--ink-2); overflow-wrap: anywhere; }
+.ccustom__from { margin-top: 8px; font-size: var(--t-small); color: var(--ink-2); }
+.ccustom__from b { margin-right: 2px; font-size: var(--t-body); font-weight: 600; color: var(--ink); }
+.ccustom__act { flex: none; display: grid; justify-items: end; gap: 8px; text-align: right; }
+.ccustom__go { min-width: 132px; }
+.ccustom__full, .ccustom__self { font-size: var(--t-small); color: var(--ink-2); }
+/* 卡片換內容時（送出之後滿了、改成停用的字）：和方案卡一樣只拿變化後的那一張去移動，不做新舊交疊（字不會疊成重影） */
+::view-transition-old(*.ccustom) { animation: none; opacity: 0; }
+::view-transition-new(*.ccustom) { animation: none; }
+@media (max-width: 900px) {
+  .ccustom { flex-direction: column; align-items: stretch; padding: 20px; }
+  .plans + .ccustom { margin-top: 16px; }
+  .ccustom__act { justify-items: stretch; text-align: left; }
+  .ccustom__go { width: 100%; }
+}
+
+/* ---------- 送出需求的視窗（業主版-FR-026）：外框、欄位、錯誤都沿用登入視窗（glass.css 的 .modal、.sheet、.field） ---------- */
+#ask-modal .sheet { max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
+#ask-modal .sheet:focus { outline: none; }
+#ask-modal textarea { min-height: 132px; }
+.ask__left { font-size: var(--t-small); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ask__left.is-over { color: #ff6961; }
+/* 預算低於起價的提示：慢慢展開、收起（只動這一行的高度與透明度；打字的時候不做整個畫面的過場） */
+#ask-modal .ask__low { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; font-size: var(--t-small); color: var(--ink-2); transition: grid-template-rows var(--dur-2) var(--ease), opacity var(--dur-1) ease-out, visibility 0s linear var(--dur-2); }
+#ask-modal .ask__low > span { display: block; min-height: 0; overflow: hidden; font-size: inherit; color: inherit; }
+#ask-modal .ask__low.is-on { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows var(--dur-2) var(--ease), opacity var(--dur-2) ease-out, visibility 0s; }
+#ask-modal .sheet__err:not([hidden]) { margin-top: -4px; }
+/* 「送出」還不能按的時候（還沒寫、超過字數、需求滿了）：白底、字照樣是深色的，整顆變淡（和後台的「發佈」同一種）。
+   不寫這一條的話，字會吃到上面「不能按的按鈕用次要文字色」，白底配淺色的字，看不出這一顆是什麼 */
+#ask-modal .btn--primary:disabled { color: #000; opacity: .4; }
+/* 「關閉」只有兩個字：按鈕的寬度至少 88（字置中），手機上再加高到 44，手指按得到 */
+.ask__close { display: block; min-width: 88px; margin: 12px auto 0; text-align: center; }
+@media (max-width: 900px) { .ask__close { min-height: 44px; margin-top: 4px; } }
+
+/* 找不到這位創作者（和播放頁的「找不到影片」同一種；創作者頁不載入 watch.css） */
+.lost { padding: 96px var(--pad) 0 var(--content-left); }
+.lost h1 { font-size: var(--t-title); line-height: 1.3; }
+.lost p { margin-top: 8px; color: var(--ink-2); }
+.lost .btn { margin-top: 24px; }
+
+/* ---------- 購買視窗（查核點 2）：外框、標題、切換鈕都沿用登入視窗（glass.css 的 .modal、.sheet、.seg） ---------- */
+.buy__seg { margin-bottom: 24px; }
+.buy__sum { display: grid; gap: 12px; }
+.buy__row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.buy__row dt { flex: none; font-size: var(--t-small); color: var(--ink-2); }
+.buy__row dd { text-align: right; font-variant-numeric: tabular-nums; }
+.buy__price dd b { font-size: var(--t-title); font-weight: 600; }
+.buy__why { margin-top: 16px; font-size: var(--t-small); color: var(--ink-2); }
+.buy__short { margin-top: 16px; font-size: var(--t-small); }
+#buy-modal .sheet__err { margin-top: 16px; }
+#buy-go { margin-top: 24px; }
+#buy-modal .sheet:focus { outline: none; }
+
+/* ==========================================================
+   查核點 4（業主版-FR-003）：創作者清單、我的點數
+   （帳號選單的點數、手機底部的帳號選單、申請視窗在每一頁都會出現，樣式放在 glass.css）
+   ========================================================== */
+
+
+
+/* ---------- 清單頁的開頭（創作者清單、我的點數）：和直播清單頁一樣，從頂端留一點空間 ---------- */
+.sec.club-list { margin-top: 40px; }
+/* 「全部／我追蹤的」切換（業主版-FR-015）：標題那一列的最右邊，只有登入的會員有 */
+.club-list__seg { margin-left: auto; align-self: center; }
+/* 切換時標題與人數換字：舊的先淡掉、新的再淡進來（同一個位置新舊兩份字疊在一起會看不清楚） */
+::view-transition-old(creators-title), ::view-transition-old(creators-note) { animation: var(--dur-1) ease-out both reverse fade; }
+::view-transition-new(creators-title), ::view-transition-new(creators-note) { animation: var(--dur-2) ease both fade; animation-delay: var(--dur-1); }
+/* 標題靠左不動（新舊都從同一個左邊開始）；人數跟著標題的寬度滑過去 */
+::view-transition-group(creators-title) { animation-duration: 0s; }
+/* 新舊兩行字寬度不一樣（「創作者」→「我追蹤的創作者」）：照原本的大小、靠左畫，不要被拉成同一個寬度 */
+::view-transition-old(creators-title), ::view-transition-new(creators-title), ::view-transition-old(creators-note), ::view-transition-new(creators-note) { width: auto; height: 100%; object-fit: none; object-position: left top; }
+/* 切換鈕在過場裡照真的畫面顯示（不做新舊交疊）：它的底色自己會滑過去 */
+::view-transition-old(creators-seg) { animation: none; opacity: 0; }
+::view-transition-new(creators-seg) { animation: none; }
+/* 兩顆一樣寬、字不換行（「我追蹤的」比「全部」長，不這樣會擠成兩行） */
+.club-list__seg .seg__item { flex: 1 1 0; min-width: 88px; padding: 0 12px; white-space: nowrap; }
+.link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 創作者清單：封面、頭像與名稱、幾支影片幾個方案、介紹兩行 ---------- */
+.ccards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px 24px; }
+.ccard { display: block; }
+/* 登入的人才有的小標籤（這是你、追蹤中、目前的方案）：疊在封面左上角，資料到的時候卡片不會長高 */
+.ccard__tags { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.ccard__tag { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 12px; background: rgba(11, 11, 12, .72); font-size: var(--t-small); font-weight: 600; line-height: 1; }
+.ccard__row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.ccard__avatar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--fill-2); font-weight: 600; }
+.ccard__text { min-width: 0; }
+.ccard__name { font-size: var(--t-body); font-weight: 600; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 名稱外面那一層要是一整塊（inline-block）：跨行的字不能當形變的對象，換頁過渡會整個不播 */
+.ccard__name span, .creator__name span { display: inline-block; max-width: 100%; }
+.ccard__name span { overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+.ccard__facts { margin-top: 2px; font-size: var(--t-small); color: var(--ink-2); }
+/* 介紹先留好兩行：從後台到的時候不會把下面的卡片往下推 */
+.ccard__about { min-height: 3em; margin-top: 12px; font-size: var(--t-small); line-height: 1.5; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+/* 還沒有影片：封面中間一個淡淡的影片圖示 */
+.ccard__cover.is-empty { display: grid; place-items: center; }
+.ccard__cover.is-empty > .ic { width: 32px; height: 32px; color: var(--ink-4); }
+@media (hover: hover) { .ccard:hover .thumb :is(img, video) { scale: 1.03; } }
+.ccard:active .thumb { scale: .985; }
+/* 最下面的「想在這裡發表影片？」 */
+.join h2 { font-size: var(--t-title); line-height: 1.3; }
+.join p { max-width: 640px; margin-top: 8px; color: var(--ink-2); }
+.join .btn { margin-top: 20px; }
+
+/* ---------- 我的點數 ---------- */
+.wallet__num { color: var(--ink-2); }
+.wallet__num b { display: inline-block; margin-right: 8px; font-size: var(--t-hero); line-height: 1.1; font-weight: 600; letter-spacing: -.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.wallet__note { max-width: 640px; margin-top: 12px; font-size: var(--t-small); color: var(--ink-2); }
+/* 「儲值」按鈕（業主版-FR-006）：按下去旁邊淡入「正在前往儲值頁…」 */
+.wallet__acts { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+.wallet__hint { font-size: var(--t-small); color: var(--ink-2); animation: fade var(--dur-2) ease both; }
+/* 我的方案：一位創作者一列 */
+.holds { display: grid; gap: 8px; max-width: 720px; }
+.hold { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: var(--r-box); background: var(--fill); transition: background-color .15s ease; }
+@media (hover: hover) { a.hold:hover { background: var(--fill-2); } }
+.hold__avatar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--fill-2); font-weight: 600; }
+.hold__text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.hold__name { font-weight: 600; }
+.hold__plan, .hold__later { font-size: var(--t-small); color: var(--ink-2); }
+.hold > .ic { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
+.hold.is-skel { display: block; height: 72px; }
+/* 我的購買（業主版-FR-017）：還沒完成的訂單是按鈕（打開付款視窗），右邊寫狀態 */
+button.hold { width: 100%; text-align: left; }
+@media (hover: hover) { button.hold:hover { background: var(--fill-2); } }
+.order__state { flex: none; font-size: var(--t-small); color: var(--ink-2); }
+.order__state.is-claimed { color: var(--ink); }
+.hold.is-skel .skel__line { margin-top: 4px; }
+/* 點數紀錄：左邊是內容與時間，右邊是加減幾點與之後剩幾點 */
+.ledger { max-width: 720px; list-style: none; }
+.led { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "what delta" "when left"; gap: 2px 16px; padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+.led:first-child { border-top: 0; padding-top: 0; }
+.led__what { grid-area: what; overflow-wrap: anywhere; }
+.led__sub { margin-left: 8px; font-size: var(--t-small); color: var(--ink-2); }
+.led__when { grid-area: when; font-size: var(--t-small); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.led__delta { grid-area: delta; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.led__left { grid-area: left; text-align: right; font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* 請求已退款的客製影片訂單（業主版-FR-026）：灰色的「已退款」（和管理端訂單的已退款同一種顏色） */
+.led__left.is-void { color: var(--ink-3); }
+.ledger__more { margin-top: 16px; }
+
+/* ---------- 「我的」的客製影片（業主版-FR-026）：一個需求一列（沿用上面「我的方案」的 .hold），按了長出那個需求的視窗 ---------- */
+.creq__head { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.creq__state { font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* 要他做點什麼的（已報價、待付款）與等業主的：白字；結束的（婉拒、取消、退款、下架）：更淡 */
+.creq__state.is-quoted, .creq__state.is-open, .creq__state.is-claimed { color: var(--ink); }
+.creq__state.is-declined, .creq__state.is-cancelled, .creq__state.is-refunded, .creq__state.is-gone { color: var(--ink-3); }
+/* 視窗：外框、標題、關閉鈕沿用登入視窗（glass.css 的 .modal、.sheet）；「狀態、預算、報價、天數」那幾列和付款視窗同一種排法 */
+#creq-modal .sheet { max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
+#creq-modal .sheet:focus { outline: none; }
+.creq__sum { display: grid; gap: 12px; }
+.creq__row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.creq__row dt { flex: none; font-size: var(--t-small); color: var(--ink-2); }
+.creq__row dd { min-width: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.creq__block { margin-top: 20px; }
+.creq__label { font-size: var(--t-small); color: var(--ink-2); }
+/* 使用者打的字：保留換行，長的英文或網址也會折行 */
+.creq__text { margin-top: 4px; white-space: pre-line; overflow-wrap: anywhere; }
+#creq-modal .sheet__err:not([hidden]) { margin-top: 16px; }
+.creq__acts { margin-top: 24px; }
+.creq__line { font-weight: 600; }
+.creq__sub { margin-top: 4px; font-size: var(--t-small); color: var(--ink-2); }
+#creq-modal .btn--primary:disabled { color: #000; opacity: .4; }
+/* 「取消需求」：文字按鈕，按第一次變紅、寫出會發生什麼事（和付款視窗的「取消這張訂單」同一種）；手機上至少 44 高 */
+.creq__cancel { display: block; min-width: 88px; margin: 12px auto 0; text-align: center; }
+.creq__cancel.is-armed { color: #ff6961; }
+.creq__line + .creq__cancel { margin-top: 16px; }
+@media (max-width: 900px) { .creq__cancel { min-height: 44px; margin-top: 4px; } .creq__line + .creq__cancel { margin-top: 8px; } }
+
+/* ==========================================================
+   查核點 5（業主版-FR-003）：創作者後台（studio.html）
+   版面、清單、按鈕、欄位都沿用管理端（admin.css）；這裡只放創作者後台自己的部分
+   ========================================================== */
+body[data-page="studio"] .brand { padding-left: 12px; flex-direction: column; align-items: flex-start; justify-content: center; height: auto; margin: 4px 0 16px; line-height: 1.3; }
+/* 側欄分兩組（內容、會員，業主版-FR-013）：第一個小標題緊接在站名下面，上面不用再留空 */
+body[data-page="studio"] .nav__label--first { margin-top: 4px; }
+/* 還沒登入、還不是創作者、審核中、被停權 */
+.studio-gate { max-width: 560px; padding-top: 64px; }
+.studio-gate h1 { font-size: var(--t-title); line-height: 1.3; }
+.studio-gate .lead { margin-top: 8px; font-size: var(--t-body); }
+.studio-gate .btn { margin-top: 24px; }
+/* 表單：一欄一行，標題在上；右邊的小字是補充 */
+.sform { display: grid; gap: 16px; }
+.sfield { display: grid; gap: 6px; min-width: 0; }
+.sfield > span { display: flex; justify-content: space-between; gap: 12px; font-size: var(--t-small); color: var(--ink-2); }
+.sfield > span i { font-style: normal; color: var(--ink-3); }
+.sform__grid { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sform__acts { display: flex; gap: 8px; }
+.sform .sheet__err:not([hidden]) { margin-top: -4px; }
+/* 方案：一個方案一塊，下面收著修改的表單 */
+.splans { display: grid; gap: 8px; max-width: 920px; margin-top: 24px; }
+.splan { border-radius: var(--r-box); background: rgba(255, 255, 255, .035); }
+.splan__row { display: grid; grid-template-columns: 20px 20px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 16px 12px 8px; }
+.splan__grip { display: grid; place-items: center; color: var(--ink-3); cursor: grab; touch-action: none; }
+.splan.is-drag { position: relative; z-index: 2; background: rgba(44, 44, 47, .96); box-shadow: 0 12px 32px rgba(0, 0, 0, .45); cursor: grabbing; }
+.splan.is-retired .row__title { color: var(--ink-2); }
+.splan .sform { padding: 4px 16px 16px 60px; }
+.splan__new { max-width: 920px; margin-top: 20px; }
+.splan__new h2 { margin-bottom: 16px; }
+/* 影片：小圖、片名、誰看得到 */
+.svideos { max-width: 1040px; margin-top: 16px; }
+.svideo { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 12px 4px; }
+.svideo + .svideo { border-top: 1px solid rgba(255, 255, 255, .07); }
+.svideo__set { display: flex; align-items: center; gap: 8px; }
+/* 選方案的選單：沒有選單的那幾列也留著它的位置，每一列的切換鈕才對得齊 */
+.svideo__plan { flex: none; width: 140px; }
+/* 單買的價錢（業主版-FR-017）：「單買」兩個小字 + 一個短的輸入框 */
+.svideo__price { display: flex; align-items: center; gap: 6px; flex: none; }
+.svideo__price span { font-size: var(--t-small); color: var(--ink-2); }
+.svideo__price .input { width: 96px; }
+/* 收入頁「最近的收入」的小標題 */
+.shead { margin: 32px 0 8px; font-size: var(--t-body); font-weight: 600; }
+/* 支持者：沿用會員名單的一列 */
+.sfans { max-width: 920px; }
+/* 收入：四個數字 */
+.smoney { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 920px; margin-top: 24px; }
+.smoney__item { display: grid; gap: 4px; padding: 16px 20px; border-radius: var(--r-box); background: rgba(255, 255, 255, .035); }
+.smoney__item span { font-size: var(--t-small); color: var(--ink-2); }
+.smoney__item b { font-size: var(--t-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+.smoney__item.is-key { background: var(--fill); }
+/* 等級：每一級一行 */
+.sbox { max-width: 920px; margin-top: 24px; }
+.slevels { display: grid; gap: 8px; }
+.slevels__head, .slevels__row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 120px minmax(0, 1fr); align-items: center; gap: 12px; }
+.slevels__head { font-size: var(--t-small); color: var(--ink-3); }
+.slevels__n { font-size: var(--t-small); color: var(--ink-2); }
+.slevels__range { font-size: var(--t-small); color: var(--ink-3); }
+@media (max-width: 900px) {
+  .sform__grid { grid-template-columns: 1fr 1fr; }
+  .splan__row { grid-template-columns: 20px 20px minmax(0, 1fr); }
+  .splan__row .state, .splan__row .member__acts { grid-column: 3; justify-content: flex-start; }
+  .splan .sform { padding-left: 16px; }
+  .svideo { grid-template-columns: 96px minmax(0, 1fr); }   /* 小圖在窄畫面是 96 寬（admin.css），這一欄要一樣寬，片名才不會貼上去 */
+  .svideo__set { grid-column: 1 / -1; flex-wrap: wrap; }
+  .smoney { grid-template-columns: 1fr 1fr; }
+  .slevels__head { display: none; }
+  .slevels__row { grid-template-columns: 56px minmax(0, 1fr) 96px; }
+  .slevels__range { grid-column: 2 / -1; }
+}
+
+/* ==========================================================
+   查核點 6（業主版-FR-003）：管理端的「會員制度」頁（admin.html；表單、影片列、帳本沿用上面的樣式）
+   ========================================================== */
+.club-tabs { margin-top: 20px; overflow-x: auto; }
+.box__head > .club-filter { flex: none; }
+.box > :is(h2, .lead) ~ .sform { margin-top: 16px; }
+.club__text { margin-top: 6px; font-size: var(--t-small); color: var(--ink-2); white-space: pre-line; overflow-wrap: anywhere; }
+.club__text--dim { color: var(--ink-3); }
+/* 下載警示（業主版-FR-021）：這一次觀看中了哪幾項跡象，一項一行：名字粗體、後面是數字 */
+.alert__hits { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: var(--t-small); color: var(--ink-2); }
+.alert__hits li { overflow-wrap: anywhere; }
+.alert__hits b { font-weight: 600; color: var(--ink); margin-right: 8px; }
+.club__unit { align-self: center; color: var(--ink-3); font-size: var(--t-small); }
+/* 創作者那一列展開的「版面」（業主版-FR-013 查核點 2）：這位創作者放的圖片，一張一格（縮圖、哪一種與用在哪裡、拿掉） */
+/* 「版面」那一段最上面的工具（業主版-FR-013 查核點 6）：一格說明，右邊兩顆——鎖住編輯（或解鎖）、退回預設版面 */
+.crpg__tools { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; margin-top: 12px; }
+.crpg__tools .btn:disabled { opacity: .4; }
+@media (max-width: 600px) { .crpg__tools { grid-template-columns: 1fr 1fr; } .crpg__tools .input { grid-column: 1 / -1; } }   /* 手機：說明那一格自己一列，兩顆按鈕在下面各占一半 */
+.crpics { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px 24px; margin-top: 12px; }
+.crpic { display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.crpic__pic { display: block; justify-self: start; height: 56px; overflow: hidden; border-radius: var(--r-sm); background: #161618; transition: var(--t-ui); }
+.crpic__pic--avatar { width: 56px; border-radius: 50%; }
+.crpic__pic--cover, .crpic__pic--pic { width: 100px; }
+.crpic__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.crpic__meta { display: grid; gap: 2px; min-width: 0; font-size: var(--t-small); color: var(--ink-3); }
+.crpic__meta strong { color: var(--ink); font-weight: 600; }
+@media (max-width: 600px) { .crpics { grid-template-columns: minmax(0, 1fr); } .crpic { grid-template-columns: 72px minmax(0, 1fr) auto; } .crpic__pic--cover, .crpic__pic--pic { width: 72px; } }   /* 手機：一列一張、圖小一點，「拿掉」才不會被切到（查核點 2 就有的問題，查核點 6 看手機畫面時發現） */
+/* 創作者那一列有兩段可以展開的（抽成、版面），一次只開一段：放在同一格。
+   不這樣的話，收起來的那一段也各占一個間距，每一列下面會比原本多出一截空白 */
+.member > [data-cr-fold], .member > [data-crpg-fold] { grid-row: 2; }
+@media (max-width: 900px) { .member > [data-cr-fold], .member > [data-crpg-fold] { grid-row: 4; } }   /* 窄的畫面：名稱、狀態、按鈕各一列，展開的那一段在第四列 */
+.club__owner { width: 180px; flex: none; }
+.club-topup .sform__grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr); }
+.club-rules__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.club-levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 12px; }
+.club-levels label { display: grid; gap: 4px; }
+.club-levels span { font-size: var(--t-small); color: var(--ink-3); }
+.club-ledger { max-width: none; margin-top: 16px; }
+/* 儲值（業主版-FR-006 P3）：點數包一列三格、收款地址用等寬字（核對前後幾碼） */
+.pt-packs { display: grid; gap: 8px; margin-top: 16px; }
+.pt-packs__head, .pt-packs__row { display: grid; grid-template-columns: repeat(6, minmax(0, 120px)) auto; gap: 10px; align-items: center; }
+.pt-packs__head span { font-size: var(--t-small); color: var(--ink-3); }
+.pt-packs__row .btn { justify-self: start; }
+.pt-addr { font-family: ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .club-topup .sform__grid, .club-rules__grid { grid-template-columns: 1fr 1fr; }
+  .club-topup__note { grid-column: 1 / -1; }
+  .club-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .club__owner { width: 100%; }
+  .pt-packs__head, .pt-packs__row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pt-packs__head span:nth-child(n+4) { display: none; }
+  .pt-packs__row { padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+}
+
+/* 創作者後台的窄畫面（900 以下）：側欄改成上方一排，和管理端一樣。
+   網站的樣式（glass.css）在 900 以下會把側欄藏起來、改用手機底部選單；創作者後台沒有底部選單，所以要蓋回來 */
+@media (max-width: 900px) {
+  body[data-page="studio"] .side { display: flex; position: sticky; top: 0; left: 0; right: 0; bottom: auto; width: auto; flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 0; overflow-x: auto;
+    z-index: 40; background: rgba(24, 24, 26, .94); opacity: 1; visibility: visible; translate: none; pointer-events: auto; box-shadow: none; }
+  body[data-page="studio"] .brand { margin: 0 8px 0 0; padding-left: 0; flex: none; flex-direction: row; align-items: baseline; gap: 6px; white-space: nowrap; }
+  body[data-page="studio"] .nav { flex-direction: row; flex: none; }
+  body[data-page="studio"] .nav__item { width: auto; flex: none; }
+  body[data-page="studio"] .side__foot .nav__item { width: auto; }
+  body[data-page="studio"] .nav__ink { display: none; }
+  body[data-page="studio"] .nav__label { display: none; }
+  body[data-page="studio"] .nav__item.is-on { background: var(--fill); }
+  body[data-page="studio"] .side__foot { margin: 0 0 0 auto; display: flex; flex: none; }
+  .studio-gate { padding-top: 32px; }
+}
+
+/* ---------- 管理端「會員制度 → 收款方式」（業主版-FR-017）：三種收款，一種一張卡片 ---------- */
+.paybox__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.paybox__head h2 { margin: 0; }
+.payrows { display: grid; gap: 2px; margin: 16px 0; }
+.payrow { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 8px 16px; padding: 10px 4px; border-top: 1px solid rgba(255, 255, 255, .07); }
+.payrow:first-child { border-top: 0; }
+.payrow__name { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.payrow__addr { grid-column: 2; }
+.payrow .paypic { grid-column: 2; }
+.paypic { display: flex; align-items: center; gap: 12px; }
+.paypic__img { width: 72px; height: 72px; padding: 4px; border-radius: var(--r-sm); background: #fff; object-fit: contain; }
+.paypic__none { font-size: var(--t-small); color: var(--ink-3); }
+.payrate { display: flex; align-items: center; gap: 8px; }
+.payrate .input { min-width: 0; }
+.payrate span { flex: none; font-size: var(--t-small); color: var(--ink-2); }
+.payrate__cur { width: 72px; flex: none; text-transform: uppercase; }
+@media (max-width: 760px) {
+  .payrow { grid-template-columns: minmax(0, 1fr); }
+  .payrow__addr, .payrow .paypic { grid-column: 1; }
+}
+/* 管理端「訂單」的篩選（業主版-FR-017）有五個選項：窄螢幕時換到標題下面一行，還放不下就可以左右滑 */
+@media (max-width: 760px) {
+  .box__head { flex-wrap: wrap; }
+  .box__head > .club-filter { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+}

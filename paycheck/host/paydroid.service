@@ -1,0 +1,31 @@
+# 收款機替代系統（VM 112 pay-droid2 裡面）：Google 官方模擬器 Play 映像（業主版-FR-027，規格 A11-2）
+# VM 內路徑：/etc/systemd/system/paydroid.service
+# budtmo 的容器第一次啟動會改掉自己的 /etc/passwd，同一個容器重啟就起不來；
+# 所以每次都刪掉舊容器、開新容器，Android 資料留在 paydroid-data 資料卷。
+# 資料卷裡 docker-android/cli/src/device/emulator.py 第 100 行已修正（原檔 emulator.py.orig）：
+# Pixel 裝置在設定檔寫成 pixel_c，原判斷永遠認為沒建立過，每次開機都清資料（-wipe-data）。
+# USER_BEHAVIOR_ANALYTICS=false：不送作者的使用統計；-no-metrics：不送模擬器統計。
+# 連接埠只開在 VM 內部 127.0.0.1。
+[Unit]
+Description=pay-droid2 Android emulator (budtmo/docker-android, Play image)
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+ExecStartPre=-/usr/bin/docker rm -f paydroid
+# 上次沒正常關機時，模擬器會留下鎖定檔，下次誤判「已有一台在跑」而拒絕開機（舊容器已刪，這時刪鎖安全）
+ExecStartPre=-/usr/bin/rm -f /var/lib/docker/volumes/paydroid-data/_data/emulator/multiinstance.lock /var/lib/docker/volumes/paydroid-data/_data/emulator/hardware-qemu.ini.lock
+ExecStart=/usr/bin/docker run --rm --name paydroid --device /dev/kvm -v paydroid-data:/home/androidusr \
+  -e USER_BEHAVIOR_ANALYTICS=false -e "EMULATOR_DEVICE=Pixel C" -e WEB_VNC=true \
+  -e SCREEN_WIDTH=1280 -e SCREEN_HEIGHT=800 -e TZ=Asia/Shanghai -e EMULATOR_ADDITIONAL_ARGS=-no-metrics \
+  -p 127.0.0.1:6080:6080 -p 127.0.0.1:5900:5900 budtmo/docker-android:emulator_playstore_14.0
+# 先請模擬器自己正常關機（存好 Android 資料），再停容器
+ExecStop=-/usr/bin/docker exec paydroid adb -s emulator-5554 emu kill
+ExecStop=/usr/bin/docker stop -t 60 paydroid
+TimeoutStopSec=120
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

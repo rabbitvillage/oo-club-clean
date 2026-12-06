@@ -1,0 +1,23 @@
+{
+  "_說明": "儲值服務 point.example.com 的設定（業主版-FR-006、FR-008）。receive 是業主每條鏈的公開收款地址：空的那條鏈尚未開放。fiat 是每種法幣用哪一家金流（point/backend/methods.js 的 PROVIDERS 要有那一家的零件才開放；現在都是 null）。地址跟著部署走，網頁上改不了；改地址 = 改這個檔案再部署（要使用者當次同意）。網站不保管任何私鑰。",
+  "name": "oo-point",
+  "domain": "point.example.com",
+  "club": {
+    "service": "oo-club"
+  },
+  "d1": {
+    "name": "oo-point",
+    "id": "YOUR_D1_DATABASE_ID_HERE"
+  },
+  "receive": {
+    "tron": "",
+    "bsc": "",
+    "sol": "",
+    "eth": ""
+  },
+  "fiat": {
+    "USD": null,
+    "NTD": null,
+    "RMB": null
+  }
+}

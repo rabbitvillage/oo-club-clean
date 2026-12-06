@@ -1,0 +1,11 @@
+[Unit]
+Description=Paybox DHCP for pay-droid (vmbr10 only, fixed 10.77.30.10, no DNS service)
+After=network-online.target paybox-net.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/dev/null --port=0 --interface=vmbr10 --bind-interfaces --except-interface=lo --dhcp-range=10.77.30.10,10.77.30.10,255.255.255.0,12h --dhcp-option=option:router,10.77.30.1 --dhcp-option=option:dns-server,223.5.5.5,1.1.1.1 --dhcp-authoritative --pid-file=/run/paybox-dhcp.pid --dhcp-leasefile=/var/lib/misc/paybox.leases
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

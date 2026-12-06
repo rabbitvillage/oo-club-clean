@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant" class="is-canvas">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>頁面的畫布 · OO影視站</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <!-- 創作者後台「版面」頁裡的畫布（業主版-FR-013）：嵌在 studio.html 裡的一個小頁面（canvas.html?id=創作者代號），
+       只畫創作者頁的內容，沒有側欄、底部選單與頁尾。
+       載入和 creator.html 同一套樣式與程式，所以畫布和真的創作者頁一定長得一樣；手機預覽就是把這個小頁面的寬度改成 390。
+       畫的是後台頁面送過來的草稿（還沒發佈的那一份）；這裡的按鈕與連結都不會動。直接打開這一頁，什麼都不會出現。 -->
+  <link rel="stylesheet" href="css/glass.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/club.css">
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/page-edit.css">
+</head>
+<body data-page="canvas">
+  <div class="main"><main id="app"></main></div>
+  <div id="modal-root"></div>
+
+  <script src="js/scenes.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="api/catalog.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/seg.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/page-kit.js"></script>
+  <script src="js/page-view.js"></script>
+  <script src="js/creator.js"></script>
+  <!-- 編輯用的東西（選取的外框、小工具列、「＋」、拖曳）：只有畫布載入，疊在 creator.js 畫出來的頁面上 -->
+  <script src="js/page-edit.js"></script>
+</body>
+</html>

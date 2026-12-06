@@ -1,0 +1,92 @@
+/* ==========================================================
+   「我的」、搜尋頁、創作者清單的工具列（業主版-FR-023）
+   ----------------------------------------------------------
+   和網站其他地方同一套規矩（見 glass.css 開頭）：字級只有五種、間距是 4 的倍數、顏色只用變數、
+   沒有陰影與反光、紅色只給直播。手機版面（900 以下）可以按的東西至少 44 高。
+   載入這個檔案的頁面：wallet.html（我的）、search.html（搜尋）、creators.html（創作者清單）
+   ========================================================== */
+
+/* ---------- 我的（wallet.html）---------- */
+/* 帳號卡：頭像字與暱稱 */
+.me__who { display: flex; align-items: center; gap: 16px; }
+.me__avatar { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--fill-2); font-size: var(--t-title); font-weight: 600; }
+.me__name { min-width: 0; font-size: var(--t-title); line-height: 1.3; overflow-wrap: anywhere; }
+/* 創作者卡：一張可以按的卡（創作者後台、成為創作者、審核中、沒通過）；沿用「我的方案」那一列的樣子（club.css 的 .hold） */
+.me__creator { max-width: 720px; margin-top: 24px; }
+.me__creator .hold__avatar .ic { width: 18px; height: 18px; }
+.me__creator .hold__plan { overflow-wrap: anywhere; }
+.me__line { margin-top: 20px; font-size: var(--t-small); color: var(--ink-2); }
+/* 追蹤中、搜尋到的創作者：一位一顆（頭像與名稱），放不下就換行 */
+.me__people { display: flex; flex-wrap: wrap; gap: 8px; max-width: 720px; }
+.me__person { display: flex; align-items: center; gap: 10px; max-width: 100%; min-height: 48px; padding: 4px 18px 4px 4px; border-radius: 24px; background: var(--fill); transition: var(--t-ui); }
+.me__person:active { scale: .97; }
+@media (hover: hover) { .me__person:hover { background: var(--fill-2); } }
+.me__person .hold__avatar, .me__person .avatar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin: 0; border-radius: 50%; background: var(--fill-2); font-size: var(--t-body); font-weight: 600; }
+.me__person .has-pic { overflow: hidden; }
+.me__person .has-pic img { width: 100%; height: 100%; object-fit: cover; }
+.me__person-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 區塊標題右邊的「看全部」：字不變大，可以點的範圍上下各多 13px */
+.me__all { margin: -13px 0 -13px auto; padding: 13px 0; }
+/* 最下面：更改密碼、登出 */
+.me__acts .hold { min-height: 56px; padding-block: 12px; }
+#me-logout .hold__name { font-weight: 400; color: var(--ink-2); }
+/* 全部訂單：標題下面的一句說明（怎麼生效、不會自動扣款），和下面的清單隔開 */
+#ledger .wallet__note { margin: -8px 0 20px; }
+/* 訪客：這一頁就是一句說明與「登入或註冊」 */
+.me-guest p { max-width: 480px; }
+
+/* ---------- 搜尋頁（search.html）---------- */
+.sec.search { margin-top: 40px; }
+/* 搜尋框：最上面一格 */
+.search__bar { display: flex; align-items: center; gap: 10px; max-width: 720px; height: 48px; padding: 0 6px 0 16px; border-radius: var(--r-ctl); background: var(--fill); cursor: text; transition: background-color .15s ease; view-transition-name: search-bar; }
+.search__bar:focus-within { background: var(--fill-2); }
+.search__bar > .ic { width: 18px; height: 18px; color: var(--ink-2); }
+.search__bar input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; }
+.search__bar input::placeholder { color: var(--ink-3); }
+.search__bar input::-webkit-search-cancel-button { display: none; }
+.search__clear { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--r-sm); color: var(--ink-2); transition: var(--t-ui); }
+.search__clear:hover { color: var(--ink); }
+.search__clear:active { scale: .92; }
+.search__clear .ic { width: 16px; height: 16px; }
+/* 下面的每一段（分類、標籤、搜尋到的創作者與影片）：新出現的那一段淡入 */
+.search__sec { margin-top: 40px; }
+.search__sec.is-new, .search__none.is-new { animation: fade var(--dur-3) ease both; }
+.search__sec > .sec__head { margin-bottom: 16px; }
+.search__none { margin-top: 40px; color: var(--ink-2); }
+/* 分類方格：一格一個分類（另外固定有「直播」，有直式影片時有「短片」） */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; max-width: 960px; }
+.tile { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-height: 88px; padding: 16px; border-radius: var(--r-box); background: var(--fill); transition: var(--t-ui); }
+.tile:active { scale: .97; }
+@media (hover: hover) { .tile:hover { background: var(--fill-2); } }
+.tile__name { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.tile__name .ic { width: 18px; height: 18px; color: var(--ink-2); }
+.tile__n { font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* 標籤：一顆一個，點了回首頁只看那個標籤的影片 */
+.search__tags { display: flex; flex-wrap: wrap; gap: 8px; max-width: 960px; }
+.search__tags .tag { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--fill); color: var(--ink); }
+
+/* ---------- 創作者清單（creators.html）：標題下面的工具列（搜尋、直播）---------- */
+.clist__tools { display: flex; align-items: center; gap: 8px; margin: -4px 0 28px; view-transition-name: clist-tools; }
+.clist__find { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; max-width: 420px; height: 44px; padding: 0 6px 0 14px; border-radius: var(--r-ctl); background: var(--fill); cursor: text; transition: background-color .15s ease; }
+.clist__find:focus-within { background: var(--fill-2); }
+.clist__find > .ic { width: 16px; height: 16px; color: var(--ink-2); }
+.clist__find input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; }
+.clist__find input::placeholder { color: var(--ink-3); }
+.clist__live { flex: none; margin-left: auto; }
+.clist__live .live-dot { margin-left: 2px; }
+/* 工具列在過場裡照真的畫面顯示（不做新舊交疊）：打字的那一格不會糊掉 */
+::view-transition-old(clist-tools) { animation: none; opacity: 0; }
+::view-transition-new(clist-tools) { animation: none; }
+
+@media (max-width: 900px) {
+  .search__sec { margin-top: 32px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .search__tags .tag { height: 44px; padding: 0 16px; border-radius: 22px; }
+  .sec.search { margin-top: 20px; }
+  /* 創作者清單：卡片縮矮（封面高度減半），一個畫面至少看得到兩位；介紹只留一行 */
+  .ccards { gap: 28px 16px; }
+  .ccard .thumb.ccard__cover { aspect-ratio: 32 / 9; }
+  .ccard__about { min-height: 1.5em; margin-top: 8px; -webkit-line-clamp: 1; }
+  .clist__tools { margin-bottom: 20px; }
+  .clist__find { max-width: none; }
+}

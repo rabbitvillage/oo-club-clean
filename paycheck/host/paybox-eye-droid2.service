@@ -1,0 +1,17 @@
+# 主機 <HOST>：/etc/systemd/system/paybox-eye-droid2.service（業主版-FR-027，規格 A11-2）
+# 收款機替代系統 VM 112 的畫面：主機上的檔案通道 /run/payeye/droid2.sock ← vsock（VM 112 的 5900）。
+# 這個檔案通道只給偵測機的 eye（主機上 uid 101000），偵測機在 /srv/payeye/droid2.sock 讀。
+# 收款機與偵測機之間仍然沒有任何網路。
+[Unit]
+Description=Paybox: pay-droid2 screen channel for pay-eye (unix socket <- vsock 112:5900)
+After=paybox-net.service
+ConditionPathIsDirectory=/run/payeye
+
+[Service]
+ExecStartPre=/usr/sbin/modprobe vhost_vsock
+ExecStart=/usr/bin/socat UNIX-LISTEN:/run/payeye/droid2.sock,fork,unlink-early,user=101000,group=101000,mode=0600 VSOCK-CONNECT:112:5900
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

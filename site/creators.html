@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>創作者 · OO影視站</title>
+  <meta name="description" content="在這裡發表影片的創作者。">
+  <meta name="theme-color" content="#0b0b0c">
+  <script>
+    // 先套用上次「側欄收合」的狀態，避免載入時畫面跳一下
+    try { if (localStorage.getItem('oo.side') === 'off') document.documentElement.classList.add('side-off'); } catch (e) {}
+  </script>
+  <!-- 換頁過渡的開關。直接寫在這裡、不放在樣式檔：瀏覽器在樣式檔還沒載入完之前就可能先檢查這個開關 -->
+  <style>@view-transition { navigation: auto; }</style>
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/glass.css">
+  <!-- home.css：區塊標題與格子；club.css：創作者清單的卡片、申請視窗（業主版-FR-003） -->
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/club.css">
+  <!-- me.css：標題下面的工具列（搜尋、直播）與手機版面縮矮的卡片（業主版-FR-023） -->
+  <link rel="stylesheet" href="css/me.css">
+  <!-- 從別頁進來時，要等這一頁的內容排好才開始換頁過渡（見最下面的 #page-ready） -->
+  <link rel="expect" href="#page-ready" blocking="render">
+</head>
+<body data-page="creators">
+  <button class="side-toggle" id="side-toggle" type="button" aria-controls="side"></button>
+  <aside class="side panel" id="side"></aside>
+
+  <div class="main">
+    <main id="app"></main>
+    <footer class="foot"><span>© 2026 OO影視站</span></footer>
+  </div>
+
+  <nav class="dock panel" id="dock" aria-label="主選單"></nav>
+  <div id="modal-root"></div>
+
+  <noscript><p style="padding:40px;text-align:center">這個網站需要開啟 JavaScript 才能顯示。</p></noscript>
+
+  <script src="js/scenes.js"></script>
+  <script src="js/icons.js"></script>
+  <!-- 片庫資料的入口：創作者的名稱、每支影片屬於誰、我的點數與創作者身分（業主版-FR-002、FR-003） -->
+  <script src="api/catalog.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/seg.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/creators.js"></script>
+  <i id="page-ready" hidden></i>
+</body>
+</html>

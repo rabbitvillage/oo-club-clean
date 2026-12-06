@@ -1,0 +1,12 @@
+[Unit]
+Description=Paybox network isolation (pay-droid vmbr10, pay-eye vmbr11)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/etc/paybox/net.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

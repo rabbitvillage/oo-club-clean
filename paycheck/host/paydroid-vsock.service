@@ -1,0 +1,14 @@
+# 收款機替代系統（VM 112 裡面）：/etc/systemd/system/paydroid-vsock.service（業主版-FR-027，規格 A11-2）
+# 把模擬器容器的畫面（VM 內 127.0.0.1:5900，容器裡的 x11vnc）接到 vsock 5900。
+# vsock 是虛擬機和主機之間的專用通道，不是網路：只有主機連得到，其他機器、偵測機都碰不到 VM 的網路。
+[Unit]
+Description=pay-droid2 screen to host over vsock
+After=paydroid.service
+
+[Service]
+ExecStart=/usr/bin/socat VSOCK-LISTEN:5900,reuseaddr,fork TCP:127.0.0.1:5900
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,65 @@
+/* 付款視窗（業主版-FR-017）：買方案、單買影片、打賞共用（site/js/pay.js）
+   外框、標題、關閉鈕、切換鈕都沿用登入視窗（glass.css 的 .modal、.sheet、.seg）。
+   播放頁與直播頁沒有載入 club.css，所以「金額、時間」那幾列在這裡也寫一份（只作用在付款視窗裡） */
+#pay-modal .sheet { max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
+#pay-modal .sheet:focus { outline: none; }
+#pay-modal .buy__seg { margin-bottom: 24px; }
+/* 買法的切換鈕（業主版-FR-026）：字不換行（四種都有時只寫短字，見 pay.js 的 TERMS）；手機上每一顆 44 高，手指按得到 */
+#pay-modal .buy__seg .seg__item { white-space: nowrap; }
+@media (max-width: 900px) { #pay-modal .buy__seg .seg__item { height: 44px; } }
+#pay-modal .buy__sum { display: grid; gap: 12px; }
+#pay-modal .buy__row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+#pay-modal .buy__row dt { flex: none; font-size: var(--t-small); color: var(--ink-2); }
+#pay-modal .buy__row dd { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#pay-modal .buy__row s { color: var(--ink-3); }
+#pay-modal .buy__price dd b { font-size: var(--t-title); font-weight: 600; }
+#pay-modal .buy__why { margin-top: 16px; font-size: var(--t-small); color: var(--ink-2); }
+#pay-modal .sheet__err:not([hidden]) { margin-top: 16px; }
+/* 白色主按鈕暫時不能按的時候（開單、送出中）：字照樣是深色的。創作者頁與「我的」載入 club.css，
+   那裡「不能按的按鈕用次要文字色」，白底配淺色的字會看不出這一顆是什麼（播放頁沒有那一條，本來就是深色） */
+#pay-modal .btn--primary:disabled { color: #000; }
+
+/* 選：付款方式一列一個，選中的那一列多一圈細框 */
+.pay__label { margin: 24px 0 8px; font-size: var(--t-small); color: var(--ink-2); }
+.pay__methods { display: grid; gap: 8px; }
+.pay__method { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: var(--r-ctl); background: var(--fill); text-align: left; transition: var(--t-ui), box-shadow var(--dur-1) ease-out; }
+@media (hover: hover) { .pay__method:hover { background: var(--fill-2); } }
+.pay__method.is-on { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pay__mname { min-width: 0; overflow-wrap: anywhere; }
+.pay__mamt { flex: none; font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pay__none { font-size: var(--t-small); color: var(--ink-2); }
+.pay__go { margin-top: 24px; }
+
+/* 打賞：快速選項、自己填的金額、想說的話 */
+.pay__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.pay__chip { height: 36px; padding: 0 14px; border-radius: var(--r-ctl); background: var(--fill); font-variant-numeric: tabular-nums; transition: var(--t-ui), box-shadow var(--dur-1) ease-out; }
+@media (hover: hover) { .pay__chip:hover { background: var(--fill-2); } }
+.pay__chip.is-on { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pay__custom, .pay__msg { margin-bottom: 16px; }
+#pay-count.is-over { color: #ff6961; }
+
+/* 付款：金額、收款碼或地址、訂單號 */
+.pay__amount { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+.pay__amount span { font-size: var(--t-small); color: var(--ink-2); }
+.pay__amount b { font-size: var(--t-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pay__hint { margin-top: 8px; font-size: var(--t-small); color: var(--ink-2); }
+.pay__via { margin-top: 20px; font-weight: 600; }
+.pay__qr { display: block; width: 208px; height: 208px; margin: 12px auto 0; padding: 8px; border-radius: var(--r-ctl); background: #fff; object-fit: contain; }
+.pay__addr { display: grid; gap: 6px; margin-top: 8px; }
+.pay__addr span, .pay__addr small { font-size: var(--t-small); color: var(--ink-2); }
+.pay__addr p { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: var(--r-ctl); background: var(--fill); }
+.pay__addr b { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pay__no { display: flex; align-items: baseline; gap: 12px; margin-top: 20px; }
+.pay__no span { font-size: var(--t-small); color: var(--ink-2); }
+.pay__no b { font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.pay__note { margin-top: 12px; padding: 10px 12px; border-radius: var(--r-ctl); background: var(--fill); font-size: var(--t-small); white-space: pre-line; }
+.pay__ref { margin-top: 20px; }
+.pay__left { min-height: 1.5em; margin-top: 12px; font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#pay-claim { margin-top: 8px; }
+.pay__cancel, .pay__swap { display: block; margin: 12px auto 0; text-align: center; }
+.pay__cancel.is-armed, .pay__swap.is-armed { color: #ff6961; }
+/* 「換付款方式」（業主版-FR-023）：在「取消這張訂單」上面；手機上兩顆都至少 44 高 */
+@media (max-width: 900px) { .pay__cancel, .pay__swap { min-height: 44px; margin-top: 4px; } }
+/* 提示訊息的句子比較長的時候（例如「這張訂單還沒付完：到『我的』的『要付款的訂單』可以接著付。」）：
+   最寬到畫面兩邊各留 16，放不下就換行，不會伸到畫面外面。短的句子和原本一樣（外框在 glass.css 的 .toast） */
+.toast { width: max-content; max-width: calc(100vw - 32px); white-space: normal; text-align: center; }

@@ -1,0 +1,240 @@
+/* ==========================================================
+   自訂版面的創作者頁（業主版-FR-013）
+   ----------------------------------------------------------
+   創作者發佈過自訂版面之後，頁面的內容放在一張「卡片」裡：頁首（頭像、名稱、一句話、連結），
+   下面一列一列，每列 1～3 欄，每欄由上到下放區塊。
+   - 卡片裡內容的左右位置和原本的創作者頁一樣（左邊對齊側欄右邊的內容線）。
+   - 之後創作者自訂的顏色只在這張卡片裡換；側欄、手機底部選單、登入與購買視窗都在卡片外面，不受影響。
+   - 還沒自訂過的創作者不走這裡，頁面照原本的樣式（club.css 的 .creator）。
+   和網站同一套規矩（見 glass.css 開頭）：字級只有五種、間距是 4 的倍數。
+   創作者後台「版面」頁的畫布（site/canvas.html）也載入這一份，所以畫布和真的頁面長得一樣。
+   ========================================================== */
+
+.cpage { position: relative; margin: var(--edge) calc(var(--pad) - 32px) 0 calc(var(--content-left) - 32px); border-radius: var(--r-box); }
+/* 上面留 72：加上卡片外面的 24，頁首和原本一樣在離畫面上緣 96 的位置 */
+.cpage__in { padding: 72px 32px; }
+/* 封面：卡片最上面一條，照 3 : 1 的比例跟著卡片的寬度放大（業主版-FR-014；原本固定 200 高，寬螢幕上圖被裁掉一大半），
+   最矮 200（手機 128）、最高 480；置中裁切，下緣淡進卡片的底色；有封面時頭像往上壓住它一點。
+   --cv-bg 是卡片的底色：之後創作者自訂背景色（--pg-bg）時跟著換，沒有就是網站的底色 */
+.cpage.has-cover { --cv-bg: var(--pg-bg, var(--bg)); overflow: clip; }
+/* width: 100% 一定要寫：不寫的話，畫面比最矮高度的 3 倍還窄時（例如 358 寬的手機），瀏覽器會為了守住 3 : 1 把封面撐得比畫面還寬 */
+.cpage__cover { position: relative; width: 100%; aspect-ratio: 3 / 1; min-height: 200px; max-height: 480px; }
+.cpage__cover img { width: 100%; height: 100%; object-fit: cover; }
+/* 淡進底色的那一層比圖多蓋 1px、最下面 2px 是實心的底色：畫布是縮小過的，不這樣的話圖的最後一列會在下緣露出一條亮線。
+   漸層只蓋最下面 30%（業主版-FR-014；原本 60%，圖的下半部都灰掉了）：頭像與名稱壓住的那一小段還是深的，字照樣看得清楚 */
+.cpage__cover::after { content: ""; position: absolute; inset: 0 0 -1px; background: linear-gradient(0deg, var(--cv-bg) 2px, color-mix(in srgb, var(--cv-bg) 0%, transparent) 30%); }
+/* 有封面時整塊內容往上拉 104：頁首（頭像）壓住封面下緣 32。內距不變（上面還是 72），
+   所以畫布裡放上、拿掉封面時，整塊內容是照原樣往下、往上滑 96，不會先跳一下 */
+.cpage.has-cover .cpage__in { position: relative; margin-top: -104px; }
+/* 有封面時，頭像外面一圈卡片的底色，壓在封面上才分得開（頭像放了圖的樣式在 club.css：創作者清單也要用） */
+.cpage.has-cover .creator__avatar { outline: 4px solid var(--cv-bg); }
+.cpage__tag { max-width: 640px; margin-top: 24px; color: var(--ink-2); overflow-wrap: anywhere; }
+.cpage__links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; font-size: var(--t-small); }
+.cpage__links a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 3px; overflow-wrap: anywhere; transition: var(--t-ui); }
+@media (hover: hover) { .cpage__links a:hover { text-decoration-color: var(--ink); } }
+
+/* 一列一列；每列的欄寬比例寫在 --cols（site/js/page-kit.js 的 colsCss） */
+.cpage__rows { display: grid; gap: 72px; margin-top: 56px; }
+.cpage__rows:empty { display: none; }
+.cpage__row { display: grid; grid-template-columns: var(--cols); gap: 32px; }
+/* 每一欄由上到下排區塊。同一列裡的欄一樣高（最高的那一欄決定）：每一欄最下面那一塊往下撐滿（業主版-FR-014），
+   所以兩欄的列，一邊是有底色的文字、一邊是圖片的時候，文字的那張卡片和圖片一樣高，下面不會空一截 */
+.cpage__cell { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.cblk { min-width: 0; }
+.cpage__cell > .cblk:last-child { flex-grow: 1; }
+/* 介紹、等級條在原本的頁面各自往上留 24；放進區塊之後，上下的距離由欄與列的間距管 */
+.cblk > :first-child { margin-top: 0; }
+
+/* 後台的資料還沒到：頁首先畫出來，下面放幾條留位 */
+.cpage__skel { max-width: 640px; }
+.cpage__skel .skel__line:first-child { margin-top: 0; }
+
+@media (max-width: 900px) {
+  .cpage { margin: 0; border-radius: 0; }
+  .cpage__in { padding: 40px var(--pad) 48px; }
+  .cpage.has-cover .cpage__in { margin-top: -64px; }   /* 內距 40 加上壓住封面的 24 */
+  .cpage__rows { gap: 56px; margin-top: 40px; }
+  /* 手機：不管幾欄都排成一欄，照列的順序、同一列裡由左欄到右欄 */
+  .cpage__row { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .cpage__cover { min-height: 128px; }
+}
+
+/* ---------- 貼文（業主版-FR-014）：頁首下面一段，新的在前 ----------
+   自訂版面的頁面放在卡片裡（.cposts，跟著創作者的顏色）；還沒自訂過的放在原本的區塊樣式裡（.sec#posts）。
+   一行不要太長：發文框與每一則最寬 720，和文字區塊一樣 */
+.cposts { margin-top: 56px; }
+.pform { display: grid; gap: 12px; max-width: 720px; margin-bottom: 24px; }
+.pform textarea { min-height: 96px; }
+.pform__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#post-count.is-over { color: #ff6961; }
+.posts { display: grid; gap: 16px; max-width: 720px; }
+.posts:empty { display: none; }
+.post { padding: 20px 24px; border-radius: var(--r-box); background: var(--fill); }
+.post__head { display: flex; align-items: center; gap: 12px; }
+.post__face { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fill-2); font-weight: 600; overflow: hidden; }
+.post__face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.post__who { flex: 1; display: grid; min-width: 0; }
+.post__who b { font-weight: 600; overflow-wrap: anywhere; }
+.post__who time { font-size: var(--t-small); color: var(--ink-2); }
+.post__del { flex: none; align-self: flex-start; }
+.post__del.is-armed { color: #ff6961; }
+.post__body { margin-top: 12px; color: var(--ink); }
+.post__more { margin-top: 16px; }
+.post__none { max-width: 720px; }
+/* 其他每一則從原本的位置滑到新的位置（瀏覽器的形變，名字是 post-代號）。逐格錄影看過，兩件事要錯開，不然會疊在一起：
+   - 發佈：新的那一則等下面的都滑開了才淡進來（不然它和正往下滑的那一則疊在同一個位置）
+   - 刪除（<html> 掛著 pt-del 的那一次）：刪掉的那一則先淡掉，下面的才往上補 */
+::view-transition-group(*.post) { animation-duration: var(--dur-3); animation-timing-function: var(--ease); }
+::view-transition-new(*.post):only-child { animation: var(--dur-2) ease both fade; animation-delay: var(--dur-3); }
+::view-transition-old(*.post):only-child { animation: var(--dur-1) ease-out both reverse fade; }
+html.pt-del::view-transition-group(*.post) { animation-delay: var(--dur-1); }
+@media (max-width: 900px) {
+  .cposts { margin-top: 40px; }
+  .post { padding: 16px; }
+}
+
+/* ---------- 自訂的區塊（查核點 3）：文字、圖片、單支影片、按鈕、留白、分隔線 ----------
+   字級只用網站的五種；顏色用網站的變數（之後創作者自訂顏色時跟著換） */
+/* 每一欄知道自己有多寬：圖片區塊在窄的欄裡（例如三欄的其中一欄）改成一排兩張 */
+.cpage__cell { container-type: inline-size; }
+/* 文字：標題與內文。內文只有段落、粗體、連結、清單。一行不要太長（最多 720） */
+.ctext { max-width: 720px; }
+.ctext__title { font-size: var(--t-title); line-height: 1.3; overflow-wrap: anywhere; }
+.ctext__title + .ctext__body { margin-top: 12px; }
+.ctext__body { color: var(--ink-2); line-height: 1.75; overflow-wrap: anywhere; }
+.ctext__body > * + * { margin-top: 12px; }
+.ctext__body ul { padding-left: 1.4em; list-style: disc; }
+.ctext__body li + li { margin-top: 4px; }
+.ctext__body strong { color: var(--ink); font-weight: 600; }
+.ctext__body a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 3px; transition: var(--t-ui); }
+@media (hover: hover) { .ctext__body a:hover { text-decoration-color: var(--ink); } }
+/* 圖片：1～4 張等寬，裁成 4:3；下面可以有一行說明。只有一張時不要撐滿整列 */
+.cpics { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 24px; }
+.cpics--1 { --n: 1; max-width: 640px; }
+.cpics--2 { --n: 2; }
+.cpics--3 { --n: 3; }
+.cpics--4 { --n: 4; }
+.cpic { min-width: 0; }
+.cpic img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-box); background: var(--fill); }
+.cpic a { display: block; border-radius: var(--r-box); transition: var(--t-ui); }
+.cpic a:active { scale: .98; }
+.cpic figcaption { margin-top: 12px; font-size: var(--t-small); color: var(--ink-2); overflow-wrap: anywhere; }
+@container (max-width: 480px) { .cpics--3, .cpics--4 { --n: 2; gap: 16px; } }
+/* 單支影片：一張大的卡片（點了到播放頁） */
+.cvideo { max-width: 640px; }
+/* 按鈕：安靜的樣式 */
+.cbtn { display: flex; }
+.cbtn .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* 留白三種大小、分隔線 */
+.cspace--s { height: 24px; }
+.cspace--m { height: 48px; }
+.cspace--l { height: 96px; }
+.cline { height: 1px; margin: 0; border: 0; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+
+/* ---------- 顏色（查核點 4）：創作者自訂的三個顏色、區塊的底色 ----------
+   寫在卡片（.cpage.has-theme）與設了底色的區塊（.cblk.has-bg）上的樣式變數，由 site/js/page-kit.js 的 tone 算好：
+     --pg-bg 底色、--pg-ink 文字色（寫成「紅, 綠, 藍」三個數字，才能照不同的濃度用）、--pg-a2／--pg-a3 次要文字與最淡的文字幾成濃、
+     --pg-accent 按鈕與進度條、--pg-on 按鈕上的字、--pg-link 連結、--pg-focus 鍵盤操作的外框
+   這裡把網站的顏色變數（--ink、--fill…）在卡片裡改成照這幾個算：方案卡、影片卡、按鈕原本就用這些變數，全部跟著換，不用一個一個改。
+   只在卡片裡：側欄、手機底部選單、登入與購買視窗都在卡片外面，不受影響。
+   畫布（canvas.html）裡，卡片外面那一層（.main）也帶著同樣的變數：疊在頁面上的「＋」與選取的外框才會跟著換。 */
+.cpage.has-theme, .cblk.has-bg, html.is-canvas .main.has-theme {
+  --bg: var(--pg-bg);
+  --ink: rgb(var(--pg-ink));
+  --ink-2: rgba(var(--pg-ink), var(--pg-a2));
+  --ink-3: rgba(var(--pg-ink), var(--pg-a3));
+  --ink-4: rgba(var(--pg-ink), .2);
+  --fill: rgba(var(--pg-ink), .08);
+  --fill-2: rgba(var(--pg-ink), .13);
+  --focus: var(--pg-focus);
+}
+.cpage.has-theme, .cblk.has-bg { background: var(--pg-bg); color: var(--ink); }
+/* 設了底色的區塊：一張圓角的卡片，內容往裡面留 32 */
+.cblk.has-bg { padding: 32px; border-radius: var(--r-box); }
+/* 主按鈕與等級的進度條用強調色（沒有方案時進度條照舊是灰的）；連結用算好的連結色，底線留著（不只靠顏色分辨） */
+:is(.cpage.has-theme, .cblk.has-bg) .btn--primary { background: var(--pg-accent); color: var(--pg-on); }
+:is(.cpage.has-theme, .cblk.has-bg) .level:not(.is-grey) .level__bar i { background: var(--pg-accent); }
+:is(.cpage.has-theme, .cblk.has-bg) :is(.cpage__links, .ctext__body) a { color: var(--pg-link); text-decoration-color: color-mix(in srgb, var(--pg-link) 45%, transparent); }
+@media (hover: hover) { :is(.cpage.has-theme, .cblk.has-bg) :is(.cpage__links, .ctext__body) a:hover { text-decoration-color: var(--pg-link); } }
+/* 壓在縮圖上的鎖頭標籤：它的底是深色半透明的，字一律是白的（不跟著創作者挑的文字色，不然淺色的頁面上會變成深色的字） */
+.cpage .thumb__lock { color: rgba(255, 255, 255, .92); }
+@media (max-width: 900px) { .cblk.has-bg { padding: 24px 20px; } }
+
+/* ---------- 預覽那一頁（創作者後台按「預覽」另開的，查核點 5）：畫面下方一條說明 ----------
+   它放在頁面最外層，不在創作者的卡片裡，所以不跟著他的顏色變。底色和提示訊息（.toast）同一種：幾乎不透明的深色，
+   創作者的頁面是淺色的時候字也清楚（半透明的面板在淺色的頁面上會變灰，字就淡了）。手機上往上讓開底部的選單 */
+.pvbar { position: fixed; left: 16px; right: 16px; bottom: 24px; z-index: 44; width: fit-content; max-width: calc(100vw - 32px); margin: 0 auto; display: flex; align-items: baseline; gap: 12px; padding: 10px 16px; border-radius: var(--r-ctl); background: rgba(40, 40, 43, .94); font-size: var(--t-small); color: var(--ink-2); animation: fade var(--dur-2) ease both; }
+.pvbar b { flex: none; color: var(--ink); font-weight: 600; }
+@media (max-width: 900px) { .pvbar { bottom: 88px; } }
+
+/* ---------- 畫布（site/canvas.html）：只有內容，沒有側欄，卡片占滿整個小頁面 ---------- */
+html.is-canvas { --content-left: var(--pad); scrollbar-width: none; }
+html.is-canvas .main { padding-bottom: 0; }
+html.is-canvas .cpage { margin: 0; border-radius: 0; min-height: 100vh; }
+html.is-canvas .cpage__in { padding-left: var(--pad); padding-right: var(--pad); }
+/* 畫布裡放上、拿掉封面的過場：封面自己淡入淡出（換一張是新舊交疊），下面整塊內容滑過去（只拿新的那一張去移動，不做新舊交疊）。
+   頭像與名稱本來就各自有名字（從創作者清單飛過來用的），會跟著一起滑；頭像從字換成圖是新舊交疊 */
+html.is-canvas .cpage__cover { view-transition-name: pg-cover; }
+html.is-canvas .cpage__in { view-transition-name: pg-in; }
+::view-transition-old(pg-in) { animation: none; opacity: 0; }
+::view-transition-new(pg-in) { animation: none; }
+::view-transition-new(pg-cover):only-child { animation: var(--dur-3) ease both fade; }
+::view-transition-old(pg-cover):only-child { animation: var(--dur-2) ease both reverse fade; }
+/* 放上封面的那一次，封面是「這一次才出現的東西」，瀏覽器會把它疊在所有東西的最上面：頁首（頭像、名稱）正好壓在封面下緣，
+   會被它蓋住、過場結束才跳出來。所以把內容那一層、頭像與名稱那兩層明確排到封面上面 */
+::view-transition-group(pg-in) { z-index: 1; }
+html.is-canvas .creator__avatar, html.is-canvas .creator__name > span { view-transition-class: pg-head; }
+::view-transition-group(*.pg-head) { z-index: 2; }
+
+/* ==========================================================
+   操作與版面（業主版-FR-023）：頁內快速跳轉、手機底部的訂閱列、手機上好按的範圍
+   固定的排法與自訂的版面都用（兩種頁面都載入這個檔案）。畫布裡沒有這兩樣東西（site/js/creator.js 不畫）。
+   ========================================================== */
+/* ---------- 頁內快速跳轉：「貼文｜方案｜影片」----------
+   頁首下面的一小排；往下捲時留在畫面上方（半透明的底，用的是頁面的底色：創作者自訂顏色時跟著換）。
+   捲到哪一段，哪一顆亮（creator.js 的 spy）。點了平滑捲到那一段，那一段的標題停在這一排下面（scroll-margin-top） */
+.cjump { position: sticky; top: 12px; z-index: 20; display: flex; gap: 2px; width: fit-content; max-width: 100%; margin-top: 32px; padding: 4px; border-radius: var(--r-ctl); background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); outline: 1px solid var(--fill); outline-offset: -1px; }
+.cjump__item { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: var(--r-sm); color: var(--ink-2); white-space: nowrap; transition: var(--t-ui); }
+@media (hover: hover) { .cjump__item:hover { color: var(--ink); } }
+.cjump__item:active { scale: .97; }
+.cjump__item.is-on { color: var(--ink); background: var(--fill-2); }
+#app > .cjump { margin-left: var(--content-left); }
+.cjump + .cposts, .cjump + .cpage__rows { margin-top: 32px; }
+#app > .cjump + .sec { margin-top: 40px; }
+/* 網站本來就讓捲動的落點離上緣 40（glass.css 的 scroll-padding-top）；這裡再多讓 28：標題停在快速跳轉列下面 16 */
+#posts, #plans, #works { scroll-margin-top: 28px; }
+@media (prefers-reduced-transparency: reduce) { .cjump { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ---------- 手機底部的訂閱列：「訂閱 · 最低價 起　選方案」----------
+   固定在底部選單的上面（位置由 creator.js 量好寫上去），整條都可以按，按了捲到方案。
+   方案那一段捲進畫面就往下收起來，捲走了再升起來。放在頁面最外層，不跟著創作者的顏色變；底色和底部選單同一種。
+   右邊那一塊「選方案」是安靜的樣子：頁首已經有一顆白色的「訂閱」，一個畫面只有一顆白色主按鈕 */
+.subbar { display: none; }
+@media (max-width: 900px) {
+  .subbar { position: fixed; left: 12px; right: 12px; bottom: 84px; z-index: 43; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 6px 6px 6px 16px; border-radius: var(--r-box); background: rgba(24, 24, 26, .98); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); text-align: left;
+    /* 底色幾乎不透明：這一條上面有自己的字，後面的內容透出來會和它疊在一起看不清楚 */
+    opacity: 0; visibility: hidden; translate: 0 16px; transition: opacity var(--dur-2) ease, translate var(--dur-3) var(--ease), scale var(--dur-1) ease-out, visibility 0s linear var(--dur-3); }
+  .subbar.is-on { opacity: 1; visibility: visible; translate: 0 0; transition: opacity var(--dur-2) ease, translate var(--dur-3) var(--ease), scale var(--dur-1) ease-out, visibility 0s; }
+  .subbar:active { scale: .99; }
+  .subbar__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .subbar__text b { font-weight: 600; }
+  .subbar__text span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .subbar__go { display: inline-flex; align-items: center; flex: none; height: 44px; padding: 0 18px; border-radius: var(--r-ctl); background: var(--fill-2); font-weight: 600; }
+  /* 訂閱列在的時候，頁面最下面多留一點，頁尾不會被它蓋住 */
+  body.has-subbar .main { padding-bottom: 184px; }
+
+  /* 快速跳轉：置中的一小排（左上角是返回鍵），每一顆 44 高 */
+  .cjump { top: calc(12px + env(safe-area-inset-top, 0px)); margin-inline: auto; }
+  #app > .cjump { margin-left: auto; }
+  .cjump__item { height: 44px; padding: 0 18px; }
+  #posts, #plans, #works { scroll-margin-top: 40px; }
+
+  /* 好按的範圍至少 44 高：頁首的站外連結、貼文的刪除、貼文下面的心情與留言按鈕。
+     心情與留言按鈕的樣子在 social.css（28 高），這裡不改它的樣子，只把可以按的範圍上下各加大 8 */
+  .cpage__links { gap: 0 20px; }
+  .cpage__links a { display: inline-flex; align-items: center; min-height: 44px; }
+  .post__del { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; margin: -10px 0; }
+  .post > .sx-bar { row-gap: 16px; }
+  .post > .sx-bar :is(.sx-chip, .sx-add, .sx-act) { position: relative; }
+  .post > .sx-bar :is(.sx-chip, .sx-add, .sx-act)::after { content: ""; position: absolute; inset: -8px -3px; }
+}

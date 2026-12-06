@@ -1,0 +1,19 @@
+#cloud-config
+# 收款機替代系統 VM 112 pay-droid2 的開機設定（業主版-FR-027，規格 A11-2）
+# 主機路徑：/var/lib/vz/snippets/paydroid2-user.yaml，VM 設定 cicustom: user=local:snippets/paydroid2-user.yaml
+# 不開 SSH、沒有可登入的帳號；只靠 QEMU 客體代理（qm guest exec）從主機操作。
+hostname: pay-droid2
+timezone: Asia/Shanghai
+disable_root: true
+ssh_pwauth: false
+users: []
+package_update: true
+packages:
+  - qemu-guest-agent
+  - docker.io
+runcmd:
+  - systemctl enable --now qemu-guest-agent
+  - systemctl disable --now ssh.service ssh.socket || true
+  - systemctl mask ssh.service ssh.socket || true
+  - passwd -l root
+  - systemctl enable --now docker

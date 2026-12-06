@@ -1,0 +1,10 @@
+{
+  "name": "oo-point",
+  "private": true,
+  "type": "module",
+  "description": "儲值服務 point.example.com（業主版-FR-006）：這個檔案只用來告訴 cf 用哪個建置工具。工具本身裝在上一層的 node_modules（和 club 共用同一份），這裡不另外安裝",
+  "devDependencies": {
+    "cf": "1.0.0-rc.2",
+    "wrangler": "^4.165.0"
+  }
+}

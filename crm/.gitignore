@@ -1,0 +1,7 @@
+# 招募 CRM：編譯產物、本機開發資料、套件（都能重新產生，不進版本控管）
+target/
+build/
+.wrangler/
+node_modules/
+# 本機開發用的密鑰檔（正式的密鑰放在 macOS 鑰匙圈，不放檔案）
+.dev.vars

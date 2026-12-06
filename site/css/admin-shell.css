@@ -1,0 +1,120 @@
+/* ==========================================================
+   管理端的外殼（業主版-FR-023）
+   只有管理端（admin.html）載入，排在 glass.css、admin.css、club.css 後面。
+   admin.css 創作者後台也載入，所以「只給管理端用」的排法都寫在這裡，每一條都加上 body[data-page="admin"]，不會動到創作者後台。
+   內容：
+     一、側欄分六組（視窗不夠高時清單可以捲）
+     二、每一頁最上面那一列（標題、小字、按鈕）：按鈕整組換行，標題不會被擠成直排
+     三、待辦頁、影片編輯面板的「歸屬與公開程度」
+     四、手機（900 以下）：上方一列、底部五格、「更多」那一張清單、按得到的大小（至少 44 高）、每一頁不超出畫面
+   ========================================================== */
+
+/* ---------- 一、側欄：六組 ----------
+   項目比以前多（十六、七項）：每一項矮一點、小標的間距小一點，1440×900 的畫面放得下；
+   視窗再矮就只捲中間那一段清單，站名與最下面的「打開網站」「登出」不動 */
+body[data-page="admin"] .brand { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 8px; margin: 2px 0 6px; }
+body[data-page="admin"] #side .nav { flex: 1 1 auto; min-height: 0; gap: 1px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+body[data-page="admin"] #side .nav::-webkit-scrollbar { display: none; }
+body[data-page="admin"] #side .nav__item { flex: none; height: 32px; }
+body[data-page="admin"] #side .nav__label { flex: none; margin: 10px 0 2px; }
+body[data-page="admin"] #side .side__foot { margin-top: 8px; gap: 1px; }
+
+/* ---------- 二、每一頁最上面那一列 ----------
+   標題一行寫完；右邊的按鈕是一組（.head__acts），放不下就整組換到下一行 */
+body[data-page="admin"] .head { flex-wrap: wrap; row-gap: 10px; }
+body[data-page="admin"] .head h1 { flex: none; white-space: nowrap; }
+body[data-page="admin"] .head .note { min-width: 0; }
+body[data-page="admin"] .head__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+
+/* ---------- 三、待辦頁、編輯面板的「歸屬與公開程度」 ---------- */
+/* 每一段標題旁邊的數字：和側欄的數字同一個樣子 */
+body[data-page="admin"] .todo__n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 7px; border-radius: 99px; background: var(--focus); color: #fff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; vertical-align: 2px; }
+body[data-page="admin"] [data-todo] .box__head { align-items: center; }
+body[data-page="admin"] [data-todo] .box__head > .btn { flex: none; }
+/* 影片清單那一列，手機才出現的一行短狀態（草稿、已下架、找不到檔案）。電腦右邊有完整的那一欄，不用這一行 */
+body[data-page="admin"] .row__st { display: none; }
+/* 編輯面板比「影片歸屬」那一頁窄：創作者的選單自己一行，下面是誰看得到，再下面是方案與單買價 */
+body[data-page="admin"] .cvset { flex-wrap: wrap; grid-column: auto; }
+body[data-page="admin"] .cvset .club__owner { flex: 1 1 100%; width: 100%; }
+body[data-page="admin"] #cv-box .lead { margin-top: 8px; }
+
+/* 手機才有的三樣：電腦上不出現 */
+body[data-page="admin"] .atop, body[data-page="admin"] .more { display: none; }
+body[data-page="admin"] .dock:empty { display: none; }   /* 還沒登入、資料還沒到：不要先冒出一條空的 */
+
+/* ---------- 四、手機（900 以下）---------- */
+@media (max-width: 900px) {
+  /* 上方一列：「管理」＋這一頁的名稱。捲動時留在最上面 */
+  body[data-page="admin"] .atop { display: flex; align-items: baseline; gap: 8px; position: sticky; top: 0; z-index: 40; min-height: 48px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; background: rgba(11, 11, 12, .86); -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); }
+  body[data-page="admin"] .atop:empty { display: none; }
+  body[data-page="admin"] .atop__brand { flex: none; font-size: var(--t-small); color: var(--ink-3); }
+  body[data-page="admin"] .atop__page { min-width: 0; font-size: var(--t-brand); font-weight: 600; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (prefers-reduced-transparency: reduce) { body[data-page="admin"] .atop { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+  /* 底部五格：樣子用網站的那一排（glass.css 的 .dock）。每一格的數字在圖示的右上角 */
+  body[data-page="admin"] .dock__item { position: relative; min-height: 44px; }
+  body[data-page="admin"] .dock__num { background: var(--focus); color: #fff; }
+  /* 內容：下面留給底部選單；提示訊息、匯入那一條浮在底部選單上面 */
+  body[data-page="admin"] .admin, body[data-page="admin"].is-editing .admin { padding-top: 12px; padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+  body[data-page="admin"] .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 32px); white-space: normal; }
+  body[data-page="admin"] .importbar { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); flex-wrap: wrap; }
+
+  /* 「更多」：從底部升起的一張清單，後面壓一層暗的；點暗的地方、按 Esc、選了一項就收起來。
+     平常整個不占位置（visibility），開、關都用過渡：清單滑上來、暗的那一層淡入 */
+  body[data-page="admin"] .more { display: block; position: fixed; inset: 0; z-index: 70; visibility: hidden; transition: visibility 0s linear var(--dur-3); }
+  body[data-page="admin"] .more.is-open { visibility: visible; transition: visibility 0s; }
+  body[data-page="admin"] .more__dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); opacity: 0; touch-action: none; transition: opacity var(--dur-2) ease; }
+  body[data-page="admin"] .more.is-open .more__dim { opacity: 1; }
+  body[data-page="admin"] .more__sheet { position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-height: min(82dvh, 760px); padding: 8px 8px 10px; overflow-y: auto; overscroll-behavior: contain; outline: none; background: rgba(28, 28, 30, .98); box-shadow: 0 24px 64px rgba(0, 0, 0, .55); translate: 0 calc(100% + 24px); transition: translate var(--dur-3) var(--ease); }
+  body[data-page="admin"] .more.is-open .more__sheet { translate: 0 0; }
+  /* 清單排成兩欄（十六、七項一欄放不下一個畫面）；小標自己一行 */
+  body[data-page="admin"] #more-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
+  body[data-page="admin"] #more-list .nav__label { grid-column: 1 / -1; margin: 8px 0 0; }
+  body[data-page="admin"] #more-list .nav__item { height: 44px; }
+  body[data-page="admin"] #more-list .nav__item.is-on { background: var(--fill); }
+
+  /* 每一頁最上面那一列：標題與小字照常橫排（小字放不下就自己一行），按鈕整組在下一行、平均分寬 */
+  body[data-page="admin"] .head { align-items: baseline; gap: 4px 12px; min-height: 0; }
+  body[data-page="admin"] .head .note { flex: 1 1 12em; padding-bottom: 0; }
+  body[data-page="admin"] .head .grow { display: none; }
+  body[data-page="admin"] .head__acts { flex: 1 1 100%; margin: 8px 0 0; }
+  body[data-page="admin"] .head__acts .btn { flex: 1 1 auto; }
+  body[data-page="admin"] .box { padding: 16px; }
+  body[data-page="admin"] .cards { margin-top: 20px; gap: 16px; }
+
+  /* 影片的編輯面板在手機是從底部升起的一張，蓋住清單與底部選單：底色不透明（半透明的話後面的開關與選單會透出來） */
+  body[data-page="admin"] .edit { background: rgba(28, 28, 30, .98); }
+  /* 影片頁的搜尋與篩選：搜尋自己一行（以前和四個篩選擠在同一行，搜尋框只剩一個字寬） */
+  body[data-page="admin"] .tools { margin-top: 16px; }
+  body[data-page="admin"] .tools .search { flex: 1 1 100%; max-width: none; }
+  /* 影片清單：狀態寫在片名下面一行 */
+  body[data-page="admin"] .row__st { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: var(--t-small); color: var(--ink-2); }
+
+  /* 按得到的大小：至少 44 高。按鈕、欄位直接加高；開關、分段切換、標籤上的 × 樣子不變，把可以按的範圍加大 */
+  body[data-page="admin"] .btn--sm { height: 44px; }
+  body[data-page="admin"] .icon-btn, body[data-page="admin"] .edit__x { width: 44px; height: 44px; }
+  body[data-page="admin"] :is(.input, .select, .search input, .name input, .group__head input) { height: 44px; }
+  body[data-page="admin"] .tagbox input { height: 36px; }
+  body[data-page="admin"] .seg--inline .seg__item { height: 38px; }
+  body[data-page="admin"] .seg--inline .seg__item::after { content: ""; position: absolute; inset: -3px 0; }
+  body[data-page="admin"] .switch::before { content: ""; position: absolute; inset: -10px -4px; }
+  body[data-page="admin"] .tagbox .chip button, body[data-page="admin"] .chip > button { position: relative; }
+  body[data-page="admin"] .tagbox .chip button::after, body[data-page="admin"] .chip > button::after { content: ""; position: absolute; inset: -13px; }
+  /* 分段切換比框還寬的時候（四、五個選項）：留在框裡，左右滑 */
+  body[data-page="admin"] .seg--inline { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  body[data-page="admin"] .seg--inline::-webkit-scrollbar { display: none; }
+  body[data-page="admin"] .add-row { flex-wrap: wrap; }
+  body[data-page="admin"] .add-row > :is(.input, .select) { min-width: 0; flex: 1 1 160px; }
+
+  /* 每一頁不超出畫面：框的寬度就是畫面的寬度（裡面有比較寬的東西時，框不跟著撐開）；
+     圖片格子旁邊的說明放不下就排到格子下面（作品的橫幅與總封面、廣告的圖） */
+  body[data-page="admin"] .cards { grid-template-columns: minmax(0, 1fr); }
+  body[data-page="admin"] .cards > * { min-width: 0; }
+  body[data-page="admin"] :is(.r2art__slot, .spotpic) { flex-wrap: wrap; }
+  body[data-page="admin"] :is(.r2art__meta, .spotpic__meta) { flex: 1 1 180px; width: auto; }
+  body[data-page="admin"] .r2art__pic { max-width: 100%; }
+  body[data-page="admin"] .spotpic { flex: 1 1 100%; }
+  body[data-page="admin"] :is(.spotpic--wide, .spotpic--phone) .spotpic__pic { width: 100%; height: auto; }
+  body[data-page="admin"] .spotpic--wide .spotpic__pic { max-width: 341px; }
+  body[data-page="admin"] .spotpic--phone .spotpic__pic { max-width: 282px; }
+}

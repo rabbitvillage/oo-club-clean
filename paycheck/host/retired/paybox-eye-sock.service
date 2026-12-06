@@ -1,0 +1,7 @@
+[Unit]
+Description=Give pay-droid's screen socket only to pay-eye's user (CT 111 uid 1000 = host 101000)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/chown 101000:101000 /run/payeye/vnc.sock
+ExecStart=/bin/chmod 0600 /run/payeye/vnc.sock

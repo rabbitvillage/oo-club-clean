@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oo-crm:creator-leads:1.0",
+  "title": "creator-leads 1.0（創作者名單匯入格式）",
+  "type": "object",
+  "required": ["format", "format_version", "batch", "records"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "creator-leads" },
+    "format_version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+    "batch": { "$ref": "#/$defs/batch" },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": { "$ref": "#/$defs/record" }
+    }
+  },
+  "$defs": {
+    "datetime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "url": { "type": "string", "maxLength": 500, "pattern": "^https?://[^\\s]+$" },
+    "record_key": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+    "platform": {
+      "enum": ["x", "instagram", "threads", "bluesky", "tiktok", "youtube", "twitch", "facebook", "pixiv", "fanbox", "fantia", "patreon", "other"]
+    },
+    "handle": { "type": "string", "pattern": "^@?[^@\\s/]{1,100}$" },
+    "batch": {
+      "type": "object",
+      "required": ["batch_id", "collector", "collector_version", "generated_at", "record_count"],
+      "additionalProperties": false,
+      "properties": {
+        "batch_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,99}$" },
+        "collector": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,39}$" },
+        "collector_version": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "generated_at": { "$ref": "#/$defs/datetime" },
+        "record_count": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "campaign": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "platform_rules": {
+      "type": "object",
+      "allOf": [
+        {
+          "if": { "required": ["platform"], "properties": { "platform": { "const": "x" } } },
+          "then": {
+            "required": ["user_id"],
+            "properties": {
+              "user_id": { "type": "string", "pattern": "^[0-9]{1,20}$" },
+              "handle": { "type": "string", "pattern": "^@?[A-Za-z0-9_]{1,15}$" }
+            }
+          }
+        },
+        {
+          "if": { "required": ["platform"], "properties": { "platform": { "const": "other" } } },
+          "then": {
+            "required": ["platform_name"],
+            "properties": { "platform_name": { "type": "string", "minLength": 1, "maxLength": 50 } }
+          }
+        }
+      ]
+    },
+    "account": {
+      "type": "object",
+      "required": ["platform", "handle", "profile_url"],
+      "additionalProperties": false,
+      "properties": {
+        "platform": { "$ref": "#/$defs/platform" },
+        "platform_name": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "user_id": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "handle": { "$ref": "#/$defs/handle" },
+        "profile_url": { "$ref": "#/$defs/url" },
+        "display_name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "bio": { "type": "string", "maxLength": 1000 },
+        "followers_count": { "type": "integer", "minimum": 0 },
+        "following_count": { "type": "integer", "minimum": 0 },
+        "posts_count": { "type": "integer", "minimum": 0 },
+        "account_created_at": { "$ref": "#/$defs/datetime" }
+      },
+      "allOf": [{ "$ref": "#/$defs/platform_rules" }]
+    },
+    "minor_account": {
+      "type": "object",
+      "required": ["platform", "handle"],
+      "additionalProperties": false,
+      "properties": {
+        "platform": { "$ref": "#/$defs/platform" },
+        "platform_name": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "user_id": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "handle": { "$ref": "#/$defs/handle" }
+      },
+      "allOf": [{ "$ref": "#/$defs/platform_rules" }]
+    },
+    "contact": {
+      "type": "object",
+      "required": ["type", "value", "source_url"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["email", "telegram", "line", "whatsapp", "discord", "wechat", "signal", "other"] },
+        "label": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "value": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "source": { "enum": ["bio", "link_page", "pinned_post", "post", "other"] },
+        "source_url": { "$ref": "#/$defs/url" },
+        "for_business": { "type": "boolean" }
+      },
+      "if": { "required": ["type"], "properties": { "type": { "const": "other" } } },
+      "then": {
+        "required": ["label"],
+        "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 50 } }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["url"],
+      "additionalProperties": false,
+      "properties": {
+        "url": { "$ref": "#/$defs/url" },
+        "note": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["record_key", "kind", "collected_at", "accounts"],
+      "additionalProperties": false,
+      "properties": {
+        "record_key": { "$ref": "#/$defs/record_key" },
+        "kind": { "const": "candidate" },
+        "collected_at": { "$ref": "#/$defs/datetime" },
+        "accounts": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/account" } },
+        "language": { "enum": ["zh-Hant", "zh-Hans", "mixed", "other", "unknown"] },
+        "region_hint": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "topics": { "type": "array", "maxItems": 10, "items": { "type": "string", "minLength": 1, "maxLength": 30 } },
+        "link_pages": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/url" } },
+        "contacts": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/contact" } },
+        "tier": { "enum": ["A", "B", "C"] },
+        "score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "score_breakdown": { "type": "object", "maxProperties": 20, "additionalProperties": { "type": "number" } },
+        "reason_codes": { "type": "array", "maxItems": 20, "items": { "type": "string", "pattern": "^[a-z0-9_]{1,50}$" } },
+        "evidence": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/evidence" } },
+        "extra": { "type": "object" }
+      }
+    },
+    "suspected_minor": {
+      "type": "object",
+      "required": ["record_key", "kind", "collected_at", "accounts", "minor_reason_codes"],
+      "additionalProperties": false,
+      "properties": {
+        "record_key": { "$ref": "#/$defs/record_key" },
+        "kind": { "const": "suspected_minor" },
+        "collected_at": { "$ref": "#/$defs/datetime" },
+        "accounts": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/minor_account" } },
+        "minor_reason_codes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "enum": ["stated_age_under_18", "school_level", "birth_date_under_18", "other_signal"] }
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": { "kind": { "enum": ["candidate", "suspected_minor"] } },
+      "if": { "required": ["kind"], "properties": { "kind": { "const": "suspected_minor" } } },
+      "then": { "$ref": "#/$defs/suspected_minor" },
+      "else": { "$ref": "#/$defs/candidate" }
+    }
+  }
+}

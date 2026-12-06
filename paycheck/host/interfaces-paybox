@@ -1,0 +1,16 @@
+# 支付寶收款機的兩個隔離網段（業主版-FR-027）。規則在 /etc/paybox/net.sh（paybox-net.service）。
+# vmbr10：收款機 pay-droid（VM 110）
+auto vmbr10
+iface vmbr10 inet static
+    address 10.77.30.1/24
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0
+
+# vmbr11：偵測機 pay-eye（CT 111）
+auto vmbr11
+iface vmbr11 inet static
+    address 10.77.31.1/24
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0

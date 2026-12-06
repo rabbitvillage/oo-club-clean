@@ -1,0 +1,8 @@
+[Unit]
+Description=Hand pay-droid's screen socket to pay-eye when it appears
+
+[Path]
+PathChanged=/run/payeye/vnc.sock
+
+[Install]
+WantedBy=multi-user.target

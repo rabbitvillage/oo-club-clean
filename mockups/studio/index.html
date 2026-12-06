@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>創作者後台 · 版面（樣板）</title>
+  <meta name="robots" content="noindex, nofollow">
+  <!-- 創作者後台「版面」頁的靜態樣板（S0，只給使用者看樣子，不接後台、不能真的編輯）。
+       規格：Docs/plan/業主交付版-創作者後台規格-版面福利社群留言.md 第 3、4 節。
+       樣式沿用網站的 glass.css、管理端的 admin.css、創作者頁的 club.css；這一頁自己的樣式，開工之後才搬進正式的樣式檔。
+       畫面：左邊是新的三組選單；中間是畫布（創作者頁本身，套了創作者自己挑的三個顏色）；
+             右邊是設定欄（選中的是一個「文字」區塊，它在一列兩欄、2:1 的左欄）。 -->
+  <link rel="icon" href="../../site/media/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site/css/glass.css">
+  <link rel="stylesheet" href="../../site/css/admin.css">
+  <link rel="stylesheet" href="../../site/css/club.css">
+  <style>
+    /* 選單分三組：第一個分組標題上面不用再留空 */
+    .nav__label--first { margin-top: 4px; }
+
+    /* 這一頁占滿一個畫面：畫布自己捲，選單與設定欄不動 */
+    body[data-studio="layout"] .admin { min-height: 0; padding-bottom: var(--edge); }
+    .ed { display: grid; grid-template-columns: minmax(0, 1fr) 304px; gap: 24px; align-items: start; margin-top: 24px; }
+    .ed__canvas { height: calc(100vh - 36px - 40px - 24px - var(--edge)); overflow: hidden auto; scrollbar-width: none; border-radius: var(--r-box);
+      /* 創作者挑的三個顏色：背景、文字、強調色 */
+      --pg-bg: #0f1b2b; --pg-ink: 243, 239, 230; --pg-accent: #e8b86d; background: var(--pg-bg); }
+
+    /* 畫布裡就是創作者頁本身（縮成八成）。網站的顏色變數在這裡改成照創作者的文字色算，卡片、方案卡、按鈕都跟著換 */
+    .pg { zoom: .8; padding-bottom: 72px; color: var(--ink);
+      --ink: rgba(var(--pg-ink), .94); --ink-2: rgba(var(--pg-ink), .62); --ink-3: rgba(var(--pg-ink), .48); --ink-4: rgba(var(--pg-ink), .2);
+      --fill: rgba(var(--pg-ink), .07); --fill-2: rgba(var(--pg-ink), .12); }
+    .pg .btn--primary { background: var(--pg-accent); color: #1b1407; }
+
+    /* 頁首：封面、頭像、名稱、一句話、連結 */
+    .pg__cover { position: relative; height: 200px; overflow: hidden; }
+    .pg__cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 58%; }
+    .pg__cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--pg-bg) 0%, rgba(15, 27, 43, 0) 60%); }
+    .pg__body { position: relative; padding: 0 48px; }
+    .pg__head { margin-top: -32px; }
+    .pg .creator__avatar { overflow: hidden; box-shadow: 0 0 0 4px var(--pg-bg); }
+    .pg .creator__avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .pg__tag { max-width: 640px; margin-top: 24px; color: var(--ink-2); }
+    .pg__links { display: flex; gap: 20px; margin-top: 12px; font-size: var(--t-small); }
+    .pg__links a { color: var(--pg-accent); }
+    .pg__links + .pg__row { margin-top: 80px; }
+
+    /* 一列一列；每一列 1、2 或 3 欄 */
+    .pg__row { display: grid; gap: 32px; margin-top: 64px; }
+    .pg__row--21 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    .pg__row h2 { font-size: var(--t-title); line-height: 1.3; }
+    .pg__sec { display: flex; align-items: baseline; gap: 12px; margin-bottom: 24px; }
+    .pg__sec span { font-size: var(--t-small); color: var(--ink-2); }
+    .pg__3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .pg .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* 自訂的區塊：文字（這一塊設了底色）、圖片 */
+    .blk-text { padding: 32px; border-radius: var(--r-box); background: #1b2c44; }
+    .blk-text p { margin-top: 12px; color: var(--ink-2); line-height: 1.75; }
+    .blk-pic img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-box); }
+    .blk-pic figcaption { margin-top: 12px; font-size: var(--t-small); color: var(--ink-2); }
+
+    /* 選中的區塊：外框，上面一排小工具（把手與區塊的種類、上移、下移、複製、刪除）。
+       數字都是 1.25 倍：畫布縮成八成之後，看起來和後台其他地方一樣大 */
+    .ed-pick { position: relative; outline: 2.5px solid var(--focus); outline-offset: 6px; }
+    .ed-pick__bar { position: absolute; left: -8px; bottom: calc(100% + 16px); display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 5px; border-radius: 8px;
+      background: rgba(34, 34, 37, .98); color: rgba(255, 255, 255, .92); font-size: 16.25px; white-space: nowrap; }
+    .ed-pick__bar b { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; font-weight: 600; }
+    .ed-pick__bar b .ic { color: rgba(255, 255, 255, .45); }
+    .ed-pick__bar i { width: 1px; height: 20px; margin: 0 4px; background: rgba(255, 255, 255, .14); }
+    .ed-pick__bar button { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 5px; color: rgba(255, 255, 255, .62); }
+    .ed-pick__bar .ic { width: 20px; height: 20px; }
+
+    /* 列與列之間的「＋」：從這裡加一個區塊 */
+    .add { display: flex; align-items: center; gap: 16px; margin-top: 40px; }
+    .add::before, .add::after { content: ""; flex: 1; height: 1px; background: rgba(var(--pg-ink), .12); }
+    .add button { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; background: var(--fill-2); color: var(--ink); }
+    .add .ic { width: 20px; height: 20px; }
+    .add + .pg__row { margin-top: 40px; }
+
+    /* 右邊的設定欄 */
+    .insp { display: grid; gap: 28px; }
+    .insp__grp { display: grid; gap: 16px; }
+    .insp .area { min-height: 148px; }
+    .swatches { display: flex; align-items: center; gap: 12px; padding: 4px 2px; }
+    .swatch { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+    .swatch.is-on { outline: 2px solid #fff; outline-offset: 3px; }
+    .swatch--none { background: linear-gradient(135deg, transparent 46%, rgba(255, 255, 255, .45) 46%, rgba(255, 255, 255, .45) 54%, transparent 54%); }
+    .swatch--more { display: grid; place-items: center; background: var(--fill); box-shadow: none; color: var(--ink-2); }
+    .swatch--more .ic { width: 14px; height: 14px; }
+  </style>
+</head>
+<body data-page="studio" data-studio="layout">
+  <aside class="side panel" id="side" aria-label="創作者後台選單">
+    <a class="brand" href="#">OO影視站<small>創作者後台</small></a>
+    <nav class="nav" aria-label="創作者後台選單"><span class="nav__ink"></span>
+      <span class="nav__label nav__label--first">內容</span>
+      <a class="nav__item is-on" href="#"><i data-ic="layout"></i>版面</a>
+      <a class="nav__item" href="#"><i data-ic="film"></i>影片</a>
+      <a class="nav__item" href="#"><i data-ic="post"></i>貼文</a>
+      <span class="nav__label">互動</span>
+      <a class="nav__item" href="#"><i data-ic="talk"></i>留言<span class="badge">3</span></a>
+      <a class="nav__item" href="#"><i data-ic="forum"></i>討論區</a>
+      <a class="nav__item" href="#"><i data-ic="chat"></i>聊天室</a>
+      <a class="nav__item" href="#"><i data-ic="mail"></i>私訊與請求</a>
+      <span class="nav__label">會員</span>
+      <a class="nav__item" href="#"><i data-ic="layers"></i>方案</a>
+      <a class="nav__item" href="#"><i data-ic="up"></i>等級與福利</a>
+      <a class="nav__item" href="#"><i data-ic="people"></i>支持者</a>
+      <a class="nav__item" href="#"><i data-ic="wallet"></i>收入</a>
+    </nav>
+    <div class="side__foot">
+      <a class="nav__item" href="#"><i data-ic="out"></i>看我的頁面</a>
+      <a class="nav__item" href="#"><i data-ic="home"></i>回到網站</a>
+    </div>
+  </aside>
+
+  <main class="admin" id="view">
+    <div class="head">
+      <h1>版面</h1><span class="note">草稿 · 有 3 處還沒發佈</span><span class="grow"></span>
+      <div class="seg seg--inline" role="tablist" aria-label="用哪一種畫面看"><span class="seg__blob"></span>
+        <button class="seg__item is-on" type="button" role="tab" aria-selected="true">電腦</button>
+        <button class="seg__item" type="button" role="tab" aria-selected="false">手機</button>
+      </div>
+      <button class="btn btn--ghost btn--sm" type="button">預覽</button>
+      <button class="btn btn--primary btn--sm" type="button">發佈</button>
+    </div>
+
+    <div class="ed">
+      <!-- 畫布：創作者頁本身 -->
+      <div class="ed__canvas">
+        <div class="pg">
+          <div class="pg__cover"><img src="../../site/media/v04.webp" alt=""></div>
+          <div class="pg__body">
+            <div class="creator__head pg__head">
+              <span class="creator__avatar"><img src="../../site/media/v05.webp" alt=""></span>
+              <div><h1 class="creator__name">卡拉的旅行日記</h1><p class="creator__facts">3 個方案 · 6 支影片 · 2026 年 11 月加入</p></div>
+              <div class="creator__acts"><button class="btn btn--quiet" type="button">追蹤</button></div>
+            </div>
+            <p class="pg__tag">一個人帶著相機到處走。每週五晚上上傳一支旅行影片。</p>
+            <p class="pg__links"><a href="#">Instagram</a><a href="#">YouTube</a></p>
+
+            <!-- 第一列：兩欄，2:1。左欄是「文字」（選中的），右欄是「圖片」 -->
+            <div class="pg__row pg__row--21">
+              <div class="blk-text ed-pick">
+                <div class="ed-pick__bar"><b><i data-ic="grip"></i>文字</b><i></i>
+                  <button type="button" aria-label="上移"><i data-ic="up"></i></button>
+                  <button type="button" aria-label="下移"><i data-ic="down"></i></button>
+                  <button type="button" aria-label="複製"><i data-ic="copy"></i></button>
+                  <button type="button" aria-label="刪除"><i data-ic="trash"></i></button>
+                </div>
+                <h2>這個月在北海道</h2>
+                <p>11 月都在道東：釧路、阿寒、知床。每週五晚上更新一支影片；銀牌以上的朋友可以先看拍攝筆記，黃金的朋友月底有一支長篇紀錄片。</p>
+              </div>
+              <figure class="blk-pic">
+                <img src="../../site/media/v01.webp" alt="">
+                <figcaption>釧路港，下午四點就天黑了</figcaption>
+              </figure>
+            </div>
+
+            <div class="add"><button type="button" aria-label="在這裡加一個區塊"><i data-ic="plus"></i></button></div>
+
+            <!-- 第二列：一欄，「精選影片」 -->
+            <div class="pg__row">
+              <div>
+                <div class="pg__sec"><h2>精選影片</h2><span>自己挑的 3 支</span></div>
+                <div class="pg__3">
+                  <a class="card" href="#"><div class="thumb"><img src="../../site/media/v05.webp" alt=""><span class="thumb__lock"><i data-ic="lock"></i>黃金</span></div><h3 class="card__title">冬天的山：長篇紀錄片</h3><p class="card__meta">2026.11.21</p></a>
+                  <a class="card" href="#"><div class="thumb"><img src="../../site/media/v01.webp" alt=""><span class="thumb__lock"><i data-ic="lock"></i>銀牌</span></div><h3 class="card__title">漁港拍攝筆記</h3><p class="card__meta">2026.11.21</p></a>
+                  <a class="card" href="#"><div class="thumb"><img src="../../site/media/v04.webp" alt=""></div><h3 class="card__title">山上的雲海，等了三小時</h3><p class="card__meta">2026.11.21</p></a>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第三列：一欄，「方案」 -->
+            <div class="pg__row">
+              <div>
+                <div class="pg__sec"><h2>方案</h2><span>高的方案包含低的方案的全部內容</span></div>
+                <div class="plans">
+                  <article class="plan"><div class="plan__head"><h3 class="plan__name">銅牌</h3></div><p class="plan__price"><b>300</b>點 / 30 天</p><p class="plan__more">2,880 點 / 365 天 · 6,000 點買斷</p><p class="plan__about">每週的完整版影片。</p><button class="btn btn--primary btn--block" type="button">選擇銅牌</button></article>
+                  <article class="plan"><div class="plan__head"><h3 class="plan__name">銀牌</h3></div><p class="plan__price"><b>600</b>點 / 30 天</p><p class="plan__more">5,760 點 / 365 天 · 12,000 點買斷</p><p class="plan__about">加上幕後花絮與拍攝筆記。</p><button class="btn btn--quiet btn--block" type="button">選擇銀牌</button></article>
+                  <article class="plan"><div class="plan__head"><h3 class="plan__name">黃金</h3></div><p class="plan__price"><b>1,200</b>點 / 30 天</p><p class="plan__more">11,520 點 / 365 天 · 24,000 點買斷</p><p class="plan__about">再加上每個月一支長篇紀錄片。</p><button class="btn btn--quiet btn--block" type="button">選擇黃金</button></article>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 設定欄：選中的那一塊 -->
+      <aside class="box insp" aria-label="設定">
+        <div class="seg" role="tablist" aria-label="設定什麼"><span class="seg__blob"></span>
+          <button class="seg__item" type="button" role="tab" aria-selected="false">頁面</button>
+          <button class="seg__item is-on" type="button" role="tab" aria-selected="true">區塊</button>
+        </div>
+        <div class="insp__grp">
+          <h2>文字</h2>
+          <label class="sfield"><span>標題<i>選填</i></span><input class="input" value="這個月在北海道"></label>
+          <label class="sfield"><span>內文<i>粗體、連結、清單</i></span><textarea class="area" rows="6">11 月都在道東：釧路、阿寒、知床。每週五晚上更新一支影片；銀牌以上的朋友可以先看拍攝筆記，黃金的朋友月底有一支長篇紀錄片。</textarea></label>
+          <div class="sfield"><span>底色</span>
+            <div class="swatches">
+              <span class="swatch swatch--none" title="不要底色"></span>
+              <span class="swatch is-on" style="background:#1b2c44"></span>
+              <span class="swatch" style="background:#3a3125"></span>
+              <span class="swatch" style="background:#f3efe6"></span>
+              <span class="swatch swatch--more" title="自己挑顏色"><i data-ic="plus"></i></span>
+            </div>
+          </div>
+        </div>
+        <div class="insp__grp">
+          <h2>這一列</h2>
+          <div class="sfield"><span>欄數</span>
+            <div class="seg" role="tablist" aria-label="欄數"><span class="seg__blob"></span>
+              <button class="seg__item" type="button" role="tab" aria-selected="false">1 欄</button>
+              <button class="seg__item is-on" type="button" role="tab" aria-selected="true">2 欄</button>
+              <button class="seg__item" type="button" role="tab" aria-selected="false">3 欄</button>
+            </div>
+          </div>
+          <div class="sfield"><span>欄寬</span>
+            <div class="seg" role="tablist" aria-label="欄寬"><span class="seg__blob"></span>
+              <button class="seg__item" type="button" role="tab" aria-selected="false">1 : 1</button>
+              <button class="seg__item is-on" type="button" role="tab" aria-selected="true">2 : 1</button>
+              <button class="seg__item" type="button" role="tab" aria-selected="false">1 : 2</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="../../site/js/icons.js"></script>
+  <script src="../../site/js/seg.js"></script>
+  <script>
+    // 這一頁用到、網站的圖示裡還沒有的（畫法和 site/js/icons.js 相同）
+    const TALK = 'M4.5 5h15a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H12l-4.5 3.5v-3.5h-3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z';
+    const EXTRA = {
+      layout: '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="8" height="6" rx="1.5"/><rect x="13" y="14" width="8" height="6" rx="1.5"/>',
+      post: '<path d="M6.5 3.5h8l4 4v12a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z"/><path d="M9 11.5h6M9 15.5h6"/>',
+      talk: `<path d="${TALK}"/>`,
+      forum: '<path d="M3.5 4.5h11a1 1 0 0 1 1 1v6.500a1 1 0 0 1-1 1H9l-3 2.500V13H3.500a1 1 0 0 1-1-1V5.500a1 1 0 0 1 1-1Z"/><path d="M18.500 9h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H19v2.500L16 17h-4"/>',
+      chat: `<path d="${TALK}"/><path d="M8.5 10.8h.01M12 10.8h.01M15.5 10.8h.01" stroke-width="2.6"/>`,
+      mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="m4.500 8 7.500 5.500L19.500 8"/>',
+      out: '<path d="M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4M14 4h6v6M20 4l-9 9"/>',
+      grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      down: '<path d="M12 5v14M5.500 12.500 12 19l6.500-6.500"/>',
+      copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M5.500 15.500h-1a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+      trash: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',
+    };
+    const ic = (name) => (EXTRA[name]
+      ? `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EXTRA[name]}</svg>`
+      : ICON(name));
+    document.querySelectorAll('[data-ic]').forEach((el) => { el.outerHTML = ic(el.dataset.ic); });
+
+    // 選單的選取底色放到目前這一頁；切換鈕的底色放到選中的那一項
+    const nav = document.querySelector('#side .nav'), ink = nav.querySelector('.nav__ink'), on = nav.querySelector('.nav__item.is-on');
+    ink.style.transition = 'none';
+    ink.style.setProperty('--y', on.offsetTop + 'px');
+    ink.style.height = on.offsetHeight + 'px';
+    ink.style.setProperty('--on', 1);
+    Seg.init(document);
+  </script>
+</body>
+</html>

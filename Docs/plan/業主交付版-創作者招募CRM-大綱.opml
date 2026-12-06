@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>業主版附屬系統：創作者招募 CRM（調整後・只做聯絡管理）</title>
+    <dateCreated>Thu, 03 Dec 2026 15:00:00 +0700</dateCreated>
+    <dateModified>Thu, 03 Dec 2026 18:30:43 +0700</dateModified>
+    <ownerName>業主交付版 Docs/plan</ownerName>
+  </head>
+  <body>
+    <outline text="業主版附屬系統：創作者招募 CRM（調整後・只做聯絡管理）" _note="2026-12-03 規劃，同日改版：身分與年齡驗證留到對接業主版時再做；匯入格式另訂成標準。只寫計畫、程式沒動。同日回答第 13 節：後端 Rust、放自己的 Cloudflare 帳號、網址放 example.net、團隊 5 人；第 4 題選 B：外聯全部經 Cloudflare 寄（接受帳號風險）。詳細內容：業主交付版-創作者招募CRM-規劃.md；結構圖：業主交付版-創作者招募CRM-結構圖.html；匯入格式：業主交付版-創作者招募CRM-匯入格式標準.md">
+      <outline text="使用者的指示（2026-12-03）">
+        <outline text="第一次：審閱原規格，過頭的修正、不足的補上，先寫計畫，附結構圖與大綱"/>
+        <outline text="第二次：身分驗證完全不在這套系統做，只做客戶聯絡管理，預留好管道，對接時再做驗證"/>
+        <outline text="第三次：同意改法（含保留疑似未成年標記）；另外設計匯入格式的標準文件"/>
+        <outline text="第四次：回答第 13 節（1 Rust、2 Cloudflare、3 同意、4 問能否用 Cloudflare 的信件功能、5 放 example.net 由我定子網域、6 放自己的帳號、7 五人兩位管理員）"/>
+        <outline text="第五次：第一封外聯選 B（全部用 Cloudflare 寄）"/>
+      </outline>
+      <outline text="一頁看完">
+        <outline text="只做聯絡管理：匯入 → 看板 → 人工外聯 → 記錄回覆 → 走到「同意加入」就停"/>
+        <outline text="身分與年齡驗證不在這裡做：對方還沒答應加入，用不到他的身分；留到對接"/>
+        <outline text="核心保留：不再聯絡優先、疑似未成年標記、唯一入口改狀態、匯入先預覽"/>
+        <outline text="最大的過頭：整套自架（2 位全職、15～20 週）→ 業主版旁的 Cloudflare 小服務；後端照原規格用 Rust，畫面用原生 JavaScript"/>
+        <outline text="匯入格式另訂成標準：多平台、疑似未成年只帶帳號編號、命中不再聯絡不存"/>
+        <outline text="分段上線：P1 名單與外聯（含寄信、收回信）→ P2 提醒、對話串、漏斗、合併 → P3 強化；對接另外規劃"/>
+        <outline text="網址：團隊 desk.example.net、對外退訂 optout.example.net；團隊 5 人、2 位管理員"/>
+        <outline text="信件：example.net 的信全部用 Cloudflare（你選 B）：CRM 按寄出才寄、回信直接收進 CRM；每日上限與自動暫停"/>
+      </outline>
+      <outline text="保留的核心（不能砍）">
+        <outline text="疑似未成年：匯入直接排除、任何時候都能標、招募員不能解除"/>
+        <outline text="不再聯絡名單：只存雜湊、寄送前一律檢查、不能關"/>
+        <outline text="狀態只能從同一個入口改，每次留歷史"/>
+        <outline text="匯入先預覽再提交，永遠不覆寫人工欄位"/>
+        <outline text="人在迴路：外聯由人送出、回覆人工分類"/>
+        <outline text="保存期限是設定值"/>
+        <outline text="三個終態分開算（含新增「已排除」），「無回應」歸「婉拒」"/>
+      </outline>
+      <outline text="過頭的修正">
+        <outline text="4.1 範圍畫到「已入駐」（驗證、證件、審核員）→ 整塊移出，終點改「同意加入」"/>
+        <outline text="4.2 全部自架 → Cloudflare：一個 Worker＋D1＋排程，不需要 R2"/>
+        <outline text="4.3 後端照原規格用 Rust（你決定的，用 workers-rs）；畫面用原生 JavaScript"/>
+        <outline text="4.4 照原規格用 argon2id；每個人都要兩步驟；WebAuthn 放 P3"/>
+        <outline text="4.5 VPN／IP 白名單 → 內建登入＋兩步驟；團隊 desk.example.net 與退訂 optout.example.net 分開；不接 Cloudflare Access"/>
+        <outline text="4.6 PostgreSQL 角色與分區 → D1 的 CHECK＋觸發器"/>
+        <outline text="4.7 應用層加密 → 不做；兩步驟密鑰例外"/>
+        <outline text="4.8 稽核雜湊鏈 → P1 先只增不改，雜湊鏈 P3"/>
+        <outline text="4.9 異常提醒 P3；解除不再聯絡要另一位管理員確認（預設開，可關）"/>
+        <outline text="4.10 匯出 → P1～P2 不做"/>
+        <outline text="4.11 匯入回滾 → 簡化成整批收回沒人動過的"/>
+        <outline text="4.12 合併重複 → P2，不要求第二人"/>
+        <outline text="4.13 OpenAPI、problem+json → 跟業主版一致的 code／message"/>
+        <outline text="4.14 PostgreSQL 佇列 → Cloudflare 排程"/>
+        <outline text="4.15 自架寄信＋IMAP → 不自架；example.net 的信全部用 Cloudflare（選 B）：CRM 寄前必查再寄、回信直接收進 CRM"/>
+        <outline text="4.16 防毒、去 EXIF → 不需要：不收任何上傳檔"/>
+        <outline text="4.17 匯入格式 → 另訂《匯入格式標準》"/>
+        <outline text="4.18 A/B、同期群、週報 → P2"/>
+        <outline text="4.19 M0～M4 → P0～P3，對接另外規劃"/>
+        <outline text="4.20 自架相關的待查證 → 拿掉；Rust 套件現況改成 P0 確認"/>
+      </outline>
+      <outline text="不足的補上">
+        <outline text="5.1 預留對接：終點「同意加入」、預留欄位、約定先寫好"/>
+        <outline text="5.2 退訂連結、一鍵退訂信頭與寄件者資訊（P1）"/>
+        <outline text="5.3 任何時候都能標疑似未成年，只有管理員能解除（P1）"/>
+        <outline text="5.4 手機外聯工作台（P1）"/>
+        <outline text="5.5 名單不只來自 X：多平台帳號、手動與轉介（P1）"/>
+        <outline text="5.6 匯入格式標準（已完成第 1 版）"/>
+        <outline text="5.7 本人要求刪除（P1）"/>
+        <outline text="5.8 備份與還原：時光回溯與每週帶走都在 P1（選 B 之後提前）"/>
+        <outline text="5.9 管理員不在時可以關掉第二人確認，不會卡死（P1）"/>
+        <outline text="5.10 FR 與常用查詢文件（每段）"/>
+        <outline text="5.11 提醒與回信：首頁、自動收回信（P1）；Telegram 提醒（P2）"/>
+      </outline>
+      <outline text="架構">
+        <outline text="CRM 服務 oo-crm：Cloudflare Worker（Rust），程式在 crm/">
+          <outline text="desk.example.net（團隊）：總覽、看板、名單、詳情、匯入、設定、手機外聯工作台"/>
+          <outline text="optout.example.net（對外）：退訂"/>
+          <outline text="D1 oo-crm：名單、平台帳號、聯絡管道、外聯、回覆、狀態歷史、不再聯絡雜湊、匯入批次、稽核"/>
+          <outline text="收信：example.net 的回信自動掛到對的人；配不上的放未配對"/>
+          <outline text="寄信：招募員按寄出 → 寄前查不再聯絡、冷卻期、每日上限、暫停 → Cloudflare 寄出"/>
+          <outline text="排程：跟進提醒、原始資料 90 天清除、每天的提醒"/>
+        </outline>
+        <outline text="元件：Cargo.toml、src/lib.rs、rules.rs、store.rs、importer.rs＋schema/、mail.rs、migrations/、site/、tests/、deploy.sh"/>
+        <outline text="Cloudflare 資源（你自己的帳號）：Worker、D1、desk 與 optout 兩個網址、example.net 收信與寄信；不需要 R2"/>
+        <outline text="example.net：在你的帳號裡，已有 docs、canvas、vps；收信與寄信都還沒開（example.com 是收信交給 agentic-inbox、寄信已開）"/>
+        <outline text="為什麼不自架：要顧的少、名單兩邊一樣靠權限與稽核、備份帶得走、P1 就能用"/>
+        <outline text="example.net 的信（全部用 Cloudflare，你選 B）">
+          <outline text="收信：可以，和 example.com 一樣"/>
+          <outline text="系統寄給團隊的通知：可以（交易類）"/>
+          <outline text="對方回信之後的往來：大致可以，有一點灰色"/>
+          <outline text="第一封招募信、沒回的跟進：不行（條款只准交易類、禁止對方沒要求的信）"/>
+          <outline text="你選 B（2026-12-03）：全部用 Cloudflare 寄，接受帳號被審查、降速或停用的風險"/>
+          <outline text="寄信：每一封都由招募員按寄出；寄前查不再聯絡、冷卻期、每日上限、暫停"/>
+          <outline text="每封必帶：退訂連結、一鍵退訂信頭、寄件者資訊"/>
+          <outline text="收信：全部交給 CRM，依寄件地址配對；只存文字、附件不存"/>
+          <outline text="上限：每位招募員每天 20 封、全隊 60 封（可調）"/>
+          <outline text="自動暫停：最近 100 封硬退信超過 2 封、或任何一則檢舉；管理員看過才恢復"/>
+          <outline text="每週備份提前到 P1：帳號如果被停，時光回溯也拿不到"/>
+        </outline>
+      </outline>
+      <outline text="預留對接（現在不做）">
+        <outline text="終點停在「同意加入」，後面不接任何東西"/>
+        <outline text="預留欄位：agreed_at、club_member_id、club_creator_id、handoff_status、handoff_at"/>
+        <outline text="約定">
+          <outline text="CRM → 業主版：交出同意加入的人與負責的招募員"/>
+          <outline text="業主版 → CRM：回報已發邀請、已開帳號、驗證結果、已入駐、停權或恢復"/>
+          <outline text="怎麼接：服務連線，用 HTTP 形式（Rust 的 RPC 還是實驗性）"/>
+        </outline>
+        <outline text="對接時要一起做">
+          <outline text="身分與年齡驗證（證件、自拍、審核、門檻不低於 18、保存與清除）"/>
+          <outline text="驗證中、測試中、已入駐三個狀態"/>
+          <outline text="業主版創作者邀請、停權連動"/>
+          <outline text="業主版「成為創作者」申請補上年齡與身分驗證"/>
+          <outline text="18+ 影片裡其他人的年齡與同意紀錄"/>
+          <outline text="證件相關的法律待查"/>
+        </outline>
+      </outline>
+      <outline text="安全與個資">
+        <outline text="不收證件、不收任何檔案"/>
+        <outline text="密碼 argon2id；每個人兩步驟、登入限流、閒置逾時、可撤銷裝置"/>
+        <outline text="兩種角色；每個網址都要宣告誰能用"/>
+        <outline text="稽核只增不改"/>
+        <outline text="疑似未成年只留雜湊；匯入原始資料 90 天清"/>
+        <outline text="鹽與兩步驟密鑰的鑰匙上架時從鑰匙圈帶進去"/>
+        <outline text="desk.example.net 與 optout.example.net 分開，不開 workers.dev"/>
+        <outline text="收到的回信只存文字，附件不存"/>
+        <outline text="寄信：每日上限、超標自動暫停"/>
+      </outline>
+      <outline text="資料（和原規格不同的）">
+        <outline text="users：只剩管理員、招募員；argon2id；兩步驟密鑰加密；一開始 5 個帳號"/>
+        <outline text="creators：帳號搬到 creator_accounts；加來源；拿掉驗證與試用欄位；預留對接欄位"/>
+        <outline text="creator_accounts（新）：一個人好幾個平台帳號"/>
+        <outline text="contact_channels：不加密；加 for_business"/>
+        <outline text="outreach_messages：CRM 經 Cloudflare 寄出或手動通訊軟體；加退訂連結雜湊、信件編號、寄送結果"/>
+        <outline text="suppressions：平台帳號＋聯絡方式；理由多「退訂連結」"/>
+        <outline text="import_batches、import_rows：加標準的欄位；不存疑似未成年與命中不再聯絡的原文"/>
+        <outline text="inbound_mail（新）：收到的信，只存文字、配對到誰"/>
+        <outline text="拿掉 verification_records、verification_documents"/>
+      </outline>
+      <outline text="狀態機（9 個狀態）">
+        <outline text="待審 → 合格 → 已聯絡 → 已回覆 → 洽談中 → 同意加入（終點，等對接）"/>
+        <outline text="終態：婉拒、不再聯絡、已排除"/>
+        <outline text="匯入：疑似未成年不建名單、只留雜湊；命中不再聯絡整筆略過"/>
+        <outline text="任何狀態都能標疑似未成年 → 已排除"/>
+        <outline text="同意加入不是終態：反悔可轉婉拒或不再聯絡"/>
+        <outline text="三層擋：畫面、服務、資料庫"/>
+        <outline text="解除不再聯絡：管理員＋本人書面要求＋另一位管理員確認"/>
+      </outline>
+      <outline text="分段計畫">
+        <outline text="P0 準備：3 位招募員名單、照標準的樣本檔、模板與寄件地址、Rust 技術確認（含寄信的自訂信頭）、建 D1、網址、收信與寄信（先預演）"/>
+        <outline text="P1 名單與外聯">
+          <outline text="帳號、兩步驟、兩種角色、稽核"/>
+          <outline text="匯入（照標準）、手動新增"/>
+          <outline text="名單、看板、詳情；同意加入是最後一欄"/>
+          <outline text="外聯工作台：CRM 經 Cloudflare 寄信、收回信；每日上限與自動暫停"/>
+          <outline text="退訂頁與一鍵退訂信頭、不再聯絡、疑似未成年、本人要求刪除"/>
+          <outline text="首頁：今日待辦、曾到達漏斗"/>
+          <outline text="每週把 D1 匯出帶走一份（從 P2 提前）"/>
+        </outline>
+        <outline text="P2 Telegram 提醒、回信串成對話、漏斗、合併；還原演練"/>
+        <outline text="P3 強化：WebAuthn、稽核雜湊鏈、異常提醒、匯出"/>
+        <outline text="對接：另外規劃"/>
+      </outline>
+      <outline text="檢查">
+        <outline text="狀態機：Rust 列舉型別＋cargo test，9×9 全組合＋10 步內路徑窮舉"/>
+        <outline text="資料庫：本機 SQLite 測 CHECK 與觸發器；D1 讀寫用 Miniflare 測"/>
+        <outline text="每個網址 × 每種角色比對"/>
+        <outline text="匯入：每個代碼一份樣本檔；疑似未成年不留資料"/>
+        <outline text="寄信：寄前每一項檢查各有會被擋的測試；退訂連結與信頭都在；模擬退信測自動暫停；本機不真的寄"/>
+        <outline text="畫面：電腦與手機，Chromium 與 WebKit"/>
+        <outline text="檢查的檢查：匯入程式的 Schema 與代碼表和標準一字不差"/>
+      </outline>
+      <outline text="不做的">
+        <outline text="身分與年齡驗證、證件、審核員、驗證中／測試中／已入駐、業主版開通（留到對接）"/>
+        <outline text="金流、結算、抽成"/>
+        <outline text="蒐集程式本身；X 私訊；自動群發"/>
+        <outline text="回覆送第三方 AI 分類"/>
+        <outline text="對外的創作者入口網站（只有退訂頁）"/>
+        <outline text="P1～P2 不做匯出"/>
+      </outline>
+      <outline text="決定紀錄（2026-12-03 你回答的）">
+        <outline text="1 後端語言：Rust（照原規格）"/>
+        <outline text="2 放哪裡：Cloudflare，程式在 crm/"/>
+        <outline text="3 狀態：同意（新增已排除、無回應歸婉拒、終點同意加入）"/>
+        <outline text="4 外聯：選 B，全部用 Cloudflare 寄（接受帳號風險）；每日上限與自動暫停"/>
+        <outline text="5 網址：desk.example.net（團隊）、optout.example.net（對外退訂）"/>
+        <outline text="6 帳號：放你們自己的 Cloudflare 帳號"/>
+        <outline text="7 團隊：5 人、2 位管理員（你、admin2@example.com），解除不再聯絡要另一位確認"/>
+      </outline>
+      <outline text="待查證">
+        <outline text="公開資料蒐集與外聯的個資與反垃圾訊息規定、各平台條款"/>
+        <outline text="名單與聯絡紀錄的保存期限（要律師）"/>
+        <outline text="Cloudflare 寄信條款已查：第一封不在允許範圍，你選 B 接受風險；冷郵件法規仍要查"/>
+        <outline text="證件相關的移到對接"/>
+      </outline>
+      <outline text="附件：匯入格式標準 v1.0（另一份文件）" _note="業主交付版-創作者招募CRM-匯入格式標準.md">
+        <outline text="一個檔＝一批；UTF-8 的 JSON；最多 10,000 筆、25 MB"/>
+        <outline text="最外層：format、format_version、batch、records"/>
+        <outline text="一筆＝一個人：record_key、kind、collected_at、accounts（第一個是主要帳號）"/>
+        <outline text="candidate：語言、地區、主題、連結頁、聯絡方式（必附 source_url）、分級、分數"/>
+        <outline text="suspected_minor：只准帳號編號與原因代碼"/>
+        <outline text="不准放：私訊、猜的聯絡方式、證件、照片、第三人資料"/>
+        <outline text="CRM 處理：認人規則、欄位歸屬、結果分類"/>
+        <outline text="錯誤與警告代碼：E001～E030、W001～W070"/>
+        <outline text="JSON Schema（已用 Ajv 驗過）與範例"/>
+        <outline text="和原規格第 6 節的差別、舊格式怎麼轉"/>
+        <outline text="版本規則、交檔前檢查清單"/>
+      </outline>
+    </outline>
+  </body>
+</opml>

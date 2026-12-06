@@ -1,0 +1,73 @@
+# 招募 CRM（業主版附屬系統）的 Worker 設定
+# 這個子專案用 wrangler 建置與上架（後端是 Rust，沒有 cloudflare.config.ts）：
+#   本機：npx wrangler dev（在 crm/ 裡）；上架只用 crm/tools/deploy.sh（先預演、你當次同意才上）
+# 兩個網址：desk.example.net（團隊）、optout.example.net（對外，只有退訂頁）；不開 workers.dev
+name = "oo-crm"
+main = "build/index.js"
+compatibility_date = "2026-10-06"
+workers_dev = false
+preview_urls = false
+
+[build]
+# 經過 tools/build.sh：Rust 套件與打包用的 wasm-bindgen 都放外接碟（業主版-FR-024 第 11 節）
+command = "sh tools/build.sh --release"
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "oo-crm"
+# 正式的編號在建好 D1 之後由 crm/tools/deploy.sh 填（公開版是全 0 佔位字；本機開發用不到）
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# 寄信（Cloudflare Email Sending）。本機 wrangler dev 預設只模擬、不會真的寄
+[[send_email]]
+name = "MAIL"
+
+[triggers]
+# 每小時：清過期的登入與卡住的寄送；每天（台灣 03:40）：清 90 天的匯入原始資料
+crons = ["17 * * * *", "40 19 * * *"]
+
+[limits]
+cpu_ms = 60000
+
+[[routes]]
+pattern = "desk.example.net"
+custom_domain = true
+
+[[routes]]
+pattern = "optout.example.net"
+custom_domain = true
+
+[vars]
+APP_ENV = "production"
+DESK_HOST = "desk.example.net"
+OPTOUT_HOST = "optout.example.net"
+
+[observability]
+enabled = true
+
+# 本機開發（npx wrangler dev --env dev）：網址換成 localhost
+[env.dev]
+name = "oo-crm-dev"
+workers_dev = false
+routes = []
+
+[env.dev.vars]
+APP_ENV = "dev"
+DESK_HOST = "localhost:8787"
+OPTOUT_HOST = "optout.localhost:8787"
+
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "oo-crm"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[env.dev.send_email]]
+name = "MAIL"

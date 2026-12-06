@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>搜尋 · OO影視站</title>
+  <meta name="description" content="找影片、創作者，或從分類與標籤開始逛。">
+  <meta name="theme-color" content="#0b0b0c">
+  <script>
+    // 先套用上次「側欄收合」的狀態，避免載入時畫面跳一下
+    try { if (localStorage.getItem('oo.side') === 'off') document.documentElement.classList.add('side-off'); } catch (e) {}
+  </script>
+  <!-- 換頁過渡的開關。直接寫在這裡、不放在樣式檔：瀏覽器在樣式檔還沒載入完之前就可能先檢查這個開關 -->
+  <style>@view-transition { navigation: auto; }</style>
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/glass.css">
+  <!-- home.css：區塊標題、影片卡片的格子、標籤；me.css：搜尋框、分類方格、搜尋到的創作者（業主版-FR-023） -->
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/me.css">
+  <!-- 從別頁進來時，要等這一頁的內容排好才開始換頁過渡（見最下面的 #page-ready） -->
+  <link rel="expect" href="#page-ready" blocking="render">
+</head>
+<body data-page="search">
+  <button class="side-toggle" id="side-toggle" type="button" aria-controls="side"></button>
+  <aside class="side panel" id="side"></aside>
+
+  <div class="main">
+    <main id="app"></main>
+    <footer class="foot"><span>© 2026 OO影視站</span></footer>
+  </div>
+
+  <nav class="dock panel" id="dock" aria-label="主選單"></nav>
+  <div id="modal-root"></div>
+
+  <noscript><p style="padding:40px;text-align:center">這個網站需要開啟 JavaScript 才能顯示。</p></noscript>
+
+  <script src="js/scenes.js"></script>
+  <script src="js/icons.js"></script>
+  <!-- 片庫資料的入口：影片、分類、標籤、創作者都從這裡來，搜尋在瀏覽器裡比對，不另外問後台 -->
+  <script src="api/catalog.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/seg.js"></script>
+  <script src="js/shell.js"></script>
+  <!-- 流量統計（母版-FR-006）：有後台時把「看了這一頁」送給後台；示範資料的網站不送 -->
+  <script src="js/stats.js"></script>
+  <script src="js/search.js"></script>
+  <i id="page-ready" hidden></i>
+</body>
+</html>

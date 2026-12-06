@@ -1,0 +1,252 @@
+/* ==========================================================
+   社群互動（業主版-FR-018）：心情反應、表情面板、GIF 面板、留言串、飄 emoji、聊天室的回覆與反應
+   ----------------------------------------------------------
+   和整站同一套：字只有兩種大小（一般、補充）、間距是 4 的倍數、圓角小、沒有陰影與反光。
+   每一則下面只有一列（反應、😊＋、回覆、⋯）；按得到的東西一律有按下去的縮放、顏色的過渡。
+   會動的東西都是人去按出來的：反應的表情滑到新的位置、面板從按鈕長出來、新留言淡進來（形變過渡見最下面）。
+   ========================================================== */
+
+/* ---------- 反應那一列 ---------- */
+.sx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.sx-chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 9px 0 7px; border-radius: 99px; background: var(--fill); font-size: var(--t-small); line-height: 1; transition: var(--t-ui), box-shadow .15s ease; }
+.sx-chip__e { font-size: 15px; line-height: 1; }
+.sx-chip__n { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .sx-chip:hover { background: var(--fill-2); } }
+.sx-chip.is-mine { background: rgba(10, 132, 255, .2); box-shadow: inset 0 0 0 1px rgba(10, 132, 255, .55); }
+.sx-chip.is-mine .sx-chip__n { color: var(--ink); }
+.sx-chip:active { scale: .92; }
+.sx-add, .sx-act { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; min-width: 28px; padding: 0 6px; border-radius: 99px; color: var(--ink-2); font-size: var(--t-small); transition: var(--t-ui); }
+.sx-add .ic, .sx-act .ic { width: 16px; height: 16px; }
+@media (hover: hover) { .sx-add:hover, .sx-act:hover { color: var(--ink); background: var(--fill); } }
+.sx-add:active, .sx-act:active { scale: .92; }
+.sx-act { padding: 0 8px; }
+.sx-act--more { padding: 0 6px; }
+.sx-talk.is-on { color: var(--ink); background: var(--fill); }
+.sx-talk.is-busy { opacity: .6; }
+.sx-talk__n:empty { display: none; }
+.sx-talk__n { font-variant-numeric: tabular-nums; }
+
+/* ---------- GIF ---------- */
+.sx-gif { position: relative; display: block; width: min(var(--w, 240px), 100%); max-width: 280px; margin-top: 8px; border-radius: var(--r-ctl); overflow: hidden; background: #161618; }
+.sx-gif :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sx-gif__tag { position: absolute; left: 6px; bottom: 6px; padding: 0 5px; border-radius: var(--r-sm); background: rgba(11, 11, 12, .72); font: 600 10px/16px var(--font); font-style: normal; letter-spacing: .04em; color: var(--ink-2); pointer-events: none; }
+.sx-gif.is-still { cursor: pointer; }
+
+/* ---------- 浮在上面的小面板 ---------- */
+#sx-layer { position: relative; z-index: 90; }
+.sx-pop { position: fixed; left: 0; top: 0; z-index: 91; width: 320px; max-width: calc(100vw - 16px); max-height: min(420px, calc(100vh - 16px)); display: flex; flex-direction: column; padding: 8px; border-radius: var(--r-box); background: #29292c; overflow: hidden; outline: 0; }
+.sx-pop--gif { width: 380px; height: min(460px, calc(100vh - 16px)); padding: 0; }
+.sx-pop--menu { width: auto; min-width: 168px; padding: 4px; }
+.sx-pop--tray { width: auto; padding: 4px; }
+.sx-pop.is-sheet { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-width: none; max-height: 72vh; border-radius: var(--r-box) var(--r-box) 0 0; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+.sx-pop--gif.is-sheet { height: 72vh; padding-bottom: env(safe-area-inset-bottom); }
+.sx-dim { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .45); animation: fade var(--dur-2) ease both; view-transition-name: sxdim; }
+.sx-pop__title { padding: 4px 6px 8px; font-size: var(--t-small); color: var(--ink-2); }
+
+/* 表情面板：最上面一排大的（最常用的 6 個），下面分類 */
+.sx-emo__quick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.sx-emo__all { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 2px; }
+.sx-emo__h { padding: 8px 4px 4px; font-size: var(--t-small); color: var(--ink-3); }
+.sx-emo__grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; }
+.sx-e { display: grid; place-items: center; height: 36px; border-radius: var(--r-ctl); font-size: 20px; line-height: 1; transition: var(--t-ui); }
+.sx-e--big { height: 44px; font-size: 26px; }
+@media (hover: hover) { .sx-e:hover { background: var(--fill-2); scale: 1.08; } }
+.sx-e:active { scale: .9; }
+.sx-e.is-on { background: rgba(10, 132, 255, .25); }
+.sx-tray { display: flex; gap: 2px; }
+.sx-tray .sx-e { width: 44px; }
+.sx-e.is-pop { animation: sx-pop .3s var(--ease); }
+@keyframes sx-pop { 40% { scale: 1.3; } }
+
+/* 更多（⋯） */
+.sx-menu { display: grid; gap: 2px; }
+.sx-menu__item { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-radius: var(--r-sm); font-size: var(--t-body); color: var(--ink); transition: var(--t-ui); }
+.sx-menu__item .ic { width: 16px; height: 16px; color: var(--ink-2); }
+@media (hover: hover) { .sx-menu__item:hover { background: var(--fill); } }
+.sx-menu__item.is-danger, .sx-menu__item.is-danger .ic { color: #ff6961; }
+.sx-menu__item.is-armed { background: rgba(255, 105, 97, .16); }
+
+/* GIF 面板：搜尋、熱門／收藏／最近、兩三欄的格子（高的矮的照原本的比例排） */
+.sx-gifs__top { display: grid; gap: 8px; padding: 10px 10px 8px; }
+.sx-gifs__search { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: var(--r-ctl); background: var(--fill); color: var(--ink-3); transition: background-color .15s ease; }
+.sx-gifs__search:focus-within { background: var(--fill-2); }
+.sx-gifs__search .ic { width: 16px; height: 16px; }
+.sx-gifs__search input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; color: var(--ink); }
+.sx-gifs__search input::placeholder { color: var(--ink-3); }
+.sx-gifs__search input::-webkit-search-cancel-button { filter: invert(1) opacity(.5); }
+.sx-gifs__tabs .seg__item { height: 28px; font-size: var(--t-small); }
+.sx-gifs__grid { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 10px; scrollbar-width: thin; }
+.sx-gifs__cols { columns: 3 96px; column-gap: 6px; }
+.sx-pop--gif:not(.is-sheet) .sx-gifs__cols { columns: 3; }
+.sx-cell { position: relative; break-inside: avoid; margin-bottom: 6px; border-radius: var(--r-sm); overflow: hidden; background: #1f1f22; animation: fade var(--dur-2) ease both; }
+.sx-cell.is-skel { animation: skel-pulse 1.5s ease-in-out infinite; }
+.sx-cell__pick { display: block; width: 100%; height: 100%; transition: scale var(--dur-1) ease-out, opacity .15s ease; }
+.sx-cell__pick :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sx-cell__pick:active { scale: .96; }
+.sx-cell__star { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-sm); background: rgba(11, 11, 12, .66); color: rgba(255, 255, 255, .8); opacity: 0; transition: var(--t-ui); }
+.sx-cell__star .ic { width: 15px; height: 15px; }
+.sx-cell:hover .sx-cell__star, .sx-cell__star:focus-visible, .sx-cell__star.is-on { opacity: 1; }
+.sx-cell__star.is-on { color: #ffd60a; }
+.sx-cell__star.is-on .ic { fill: currentColor; }
+.sx-cell__star:active { scale: .9; }
+@media (hover: none) { .sx-cell__star { opacity: 1; } }
+.sx-gifs__empty { padding: 32px 12px; text-align: center; font-size: var(--t-small); color: var(--ink-3); }
+.sx-gifs__more { height: 1px; }
+.sx-gifs__foot { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: 11px; color: var(--ink-3); }
+.sx-gifs__foot span:last-child { margin-left: auto; }
+
+/* ---------- 留言串 ---------- */
+.sx-thread { max-width: 760px; }
+.sx-thread--flat { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.sx-head { display: flex; align-items: center; gap: 12px; min-height: 32px; margin-bottom: 16px; }
+.sx-head h3 { display: flex; align-items: baseline; gap: 8px; font-size: var(--t-body); }
+.sx-head h3 span { font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.sx-thread:not(.sx-thread--flat) .sx-head h3 { font-size: var(--t-title); }
+.sx-sort { margin-left: auto; width: 132px; }
+.sx-sort .seg__item { height: 26px; font-size: var(--t-small); }
+.sx-list { display: grid; gap: 20px; }
+.sx-note { font-size: var(--t-small); color: var(--ink-2); }
+.sx-note--first { color: var(--ink-3); }
+.sx-skel { display: grid; gap: 12px; }
+.sx-skel span { display: block; height: 14px; width: 62%; border-radius: 7px; background: var(--fill); animation: skel-pulse 1.5s ease-in-out infinite; }
+.sx-skel span + span { width: 38%; }
+.sx-login { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; margin-bottom: 20px; border-radius: var(--r-ctl); background: var(--fill); font-weight: 600; transition: var(--t-ui); }
+.sx-login .ic { width: 16px; height: 16px; }
+@media (hover: hover) { .sx-login:hover { background: var(--fill-2); } }
+.sx-login:active { scale: .97; }
+.sx-loadmore { margin-top: 20px; height: 36px; padding: 0 14px; border-radius: var(--r-ctl); background: var(--fill); font-size: var(--t-small); transition: var(--t-ui); }
+@media (hover: hover) { .sx-loadmore:hover { background: var(--fill-2); } }
+.sx-loadmore:active { scale: .97; }
+.sx-loadmore:disabled { opacity: .5; }
+
+.sx-face { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fill-2); font-size: var(--t-small); font-weight: 600; color: var(--ink); }
+.sx-face.is-creator { background: #fff; color: #000; }
+
+/* 一則留言：頭像、名字（創作者有標記）、時間、內容、GIF、那一列 */
+.sx-c { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; align-items: start; view-transition-class: sxk; }
+.sx-c__main { min-width: 0; }
+.sx-c__pin { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; font-size: var(--t-small); color: var(--ink-2); }
+.sx-c__pin .ic { width: 13px; height: 13px; }
+.sx-c__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-size: var(--t-small); }
+.sx-c__head b { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.sx-c__head time { color: var(--ink-3); }
+.sx-tag { padding: 0 6px; border-radius: 99px; background: var(--fill-2); font-size: 11px; line-height: 17px; color: var(--ink); }
+.sx-c__body { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.sx-c__to { color: #64b5ff; }
+.sx-c__heart { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-size: var(--t-small); color: var(--ink-2); }
+.sx-c__heart .ic { width: 14px; height: 14px; color: #ff6961; fill: currentColor; }
+.sx-c .sx-bar { margin-top: 6px; gap: 4px; }
+.sx-c.is-gone .sx-face { background: none; }
+.sx-c__gone { font-size: var(--t-small); color: var(--ink-3); font-style: italic; }
+.sx-replies__toggle { display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-top: 6px; padding: 0 8px 0 4px; border-radius: 99px; color: #64b5ff; font-size: var(--t-small); font-weight: 600; transition: var(--t-ui); }
+.sx-replies__toggle .ic { width: 14px; height: 14px; transition: rotate var(--dur-3) var(--ease); }
+.sx-replies__toggle[aria-expanded="true"] .ic { rotate: 180deg; }
+@media (hover: hover) { .sx-replies__toggle:hover { background: rgba(10, 132, 255, .12); } }
+.sx-replies__toggle:active { scale: .96; }
+.sx-replies { display: grid; gap: 16px; margin-top: 12px; }
+.sx-replies .sx-c { grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; }
+.sx-replies .sx-face { width: 24px; height: 24px; font-size: 11px; }
+.sx-replies__more { justify-self: start; }
+
+/* 留言的輸入框：一行開始，打字時跟著長高；表情、GIF、送出在下面一列 */
+.sx-form { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; align-items: start; margin-bottom: 24px; }
+.sx-form--reply { grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; margin: 12px 0 0; }
+.sx-form--reply .sx-face { width: 24px; height: 24px; font-size: 11px; }
+.sx-form__box { min-width: 0; border-radius: var(--r-ctl); background: var(--fill); transition: background-color .15s ease; }
+.sx-form__box:focus-within { background: var(--fill-2); }
+.sx-form__text { display: block; width: 100%; min-height: 40px; max-height: 240px; padding: 10px 12px 4px; background: none; border: 0; outline: 0; resize: none; font: inherit; color: var(--ink); line-height: 1.5; }
+.sx-form__text::placeholder { color: var(--ink-3); }
+.sx-form__bar { display: flex; align-items: center; gap: 2px; padding: 2px 4px 4px; }
+.sx-tool { display: grid; place-items: center; height: 32px; min-width: 32px; padding: 0 6px; border-radius: var(--r-sm); color: var(--ink-2); transition: var(--t-ui); }
+.sx-tool .ic { width: 18px; height: 18px; }
+@media (hover: hover) { .sx-tool:hover { color: var(--ink); background: var(--fill); } }
+.sx-tool:active { scale: .92; }
+.sx-tool--gif { font: 700 11px/1 var(--font); letter-spacing: .04em; }
+.sx-form__n { margin-left: auto; font-size: var(--t-small); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.sx-form__n.is-over { color: #ff6961; }
+.sx-form__n[hidden] + .sx-form__cancel, .sx-form__n[hidden] + .sx-send { margin-left: auto; }
+.sx-form__cancel { padding: 0 8px; height: 32px; }
+.sx-send { height: 32px; padding: 0 14px; border-radius: var(--r-sm); background: var(--fill-2); font-size: var(--t-small); font-weight: 600; transition: var(--t-ui); }
+@media (hover: hover) { .sx-send:hover:not(:disabled) { background: rgba(255, 255, 255, .2); } }
+.sx-send:active:not(:disabled) { scale: .95; }
+.sx-send:disabled { color: var(--ink-4); cursor: default; }
+.sx-form__gif { position: relative; width: max-content; max-width: 100%; padding: 10px 12px 0; }
+.sx-form__gif .sx-gif { margin-top: 0; max-width: 200px; }
+.sx-form__ungif { position: absolute; right: 18px; top: 16px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(11, 11, 12, .8); color: var(--ink); transition: var(--t-ui); }
+.sx-form__ungif .ic { width: 12px; height: 12px; }
+.sx-form__ungif:active { scale: .9; }
+
+/* 創作者頁的貼文：那一列放在內文下面，留言串在它下面展開 */
+.post > .sx-bar { margin-top: 14px; }
+
+/* ---------- 飄 emoji（直播的播放區右下角往上飄） ---------- */
+.sx-fly { position: absolute; right: 4%; bottom: 10%; z-index: 6; width: 72px; height: 62%; pointer-events: none; }
+.sx-fly__e { position: absolute; right: 18px; bottom: 0; font-size: clamp(22px, 3cqi, 34px); line-height: 1; will-change: transform, opacity; }
+
+/* ---------- 直播聊天室：回覆的引用、GIF、反應、每一則的動作 ---------- */
+.msg__re { display: flex; align-items: center; gap: 4px; min-width: 0; margin-bottom: 2px; font-size: 12px; color: var(--ink-3); }
+.msg__re .ic { width: 12px; height: 12px; flex: none; }
+.msg__re span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg__re b { font-weight: 600; color: var(--ink-2); }
+.msg .sx-gif { max-width: 200px; margin-top: 4px; }
+.msg__rx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.msg__rx:empty { display: none; }
+.msg__rx .sx-chip { height: 24px; padding: 0 7px 0 5px; }
+.msg__rx .sx-chip__e { font-size: 13px; }
+.msg__rx .sx-chip { animation: sx-chip-in var(--dur-3) var(--ease) both; }
+.msg__rx .sx-chip.is-bump .sx-chip__n { animation: sx-bump .3s var(--ease); }
+@keyframes sx-chip-in { from { opacity: 0; scale: .6; } }
+@keyframes sx-bump { 40% { scale: 1.35; } }
+.msg__acts { position: absolute; right: -4px; top: -10px; display: flex; gap: 2px; padding: 2px; border-radius: var(--r-ctl); background: rgba(40, 40, 43, .96); opacity: 0; scale: .94; pointer-events: none; transition: opacity var(--dur-2) ease, scale var(--dur-2) var(--ease); }
+.msg:hover .msg__acts, .msg.is-acting .msg__acts, .msg__acts:focus-within, .msg__acts:has(.is-armed) { opacity: 1; scale: 1; pointer-events: auto; }
+.msg__acts button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-sm); color: var(--ink-2); transition: var(--t-ui); }
+.msg__acts button:hover { color: var(--ink); background: var(--fill); }
+.msg__acts button:active { scale: .9; }
+.msg__acts .ic { width: 15px; height: 15px; }
+.msg__acts .is-armed { color: #ff6961; }
+.msg.is-target { background: rgba(10, 132, 255, .1); border-radius: var(--r-ctl); box-shadow: 0 0 0 6px rgba(10, 132, 255, .1); transition: background-color .3s ease, box-shadow .3s ease; }
+.chat__reply { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px 6px 6px 10px; border-radius: var(--r-ctl); background: var(--fill); font-size: var(--t-small); color: var(--ink-2); animation: sx-up var(--dur-3) var(--ease) both; }
+.chat__reply > .ic { width: 14px; height: 14px; flex: none; }
+.chat__reply span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat__reply b { color: var(--ink); font-weight: 600; }
+.chat__reply button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-sm); color: var(--ink-2); transition: var(--t-ui); }
+.chat__reply button:hover { color: var(--ink); background: var(--fill-2); }
+.chat__reply button .ic { width: 12px; height: 12px; }
+@keyframes sx-up { from { opacity: 0; translate: 0 6px; } }
+.chat__reply.is-out { animation: sx-down var(--dur-2) ease both; }
+@keyframes sx-down { to { opacity: 0; translate: 0 6px; } }
+.msg__rx .sx-chip.is-out { animation: sx-chip-out .16s ease both; pointer-events: none; }
+@keyframes sx-chip-out { to { opacity: 0; scale: .6; } }
+.chat__tool { display: grid; place-items: center; flex: none; height: 32px; min-width: 30px; padding: 0 4px; border-radius: var(--r-sm); color: var(--ink-2); transition: var(--t-ui); }
+.chat__tool .ic { width: 18px; height: 18px; }
+.chat__tool:hover { color: var(--ink); }
+.chat__tool:active { scale: .9; }
+.chat__tool--gif { font: 700 10px/1 var(--font); letter-spacing: .04em; }
+.chat__tool--burst { color: #ff6961; }
+.chat__tool--burst .ic { fill: currentColor; }
+
+/* ---------- 形變過渡 ----------
+   面板（sxpop）：從按下去的按鈕長出來、縮回去；外框圓角跟著變，裡面的內容不會被壓扁（只淡入淡出）。
+   留言（sxk）：新的一則淡進來、刪掉的先淡掉，其他的滑到新的位置（和貼文同一套節奏） */
+::view-transition-group(sxpop) { overflow: hidden; border-radius: var(--r-box); z-index: 9; }
+::view-transition-old(sxpop) { animation-duration: var(--dur-1); }
+::view-transition-new(sxpop) { animation-duration: var(--dur-2); }
+html.vt-close::view-transition-old(sxpop), html.vt-close::view-transition-new(sxpop) { animation-duration: var(--dur-2); }
+::view-transition-group(sxdim) { z-index: 8; }
+::view-transition-new(sxdim):only-child { animation: var(--dur-3) ease both fade; }
+::view-transition-old(sxdim):only-child { animation: var(--dur-2) ease both reverse fade; }
+::view-transition-group(*.sxk) { animation-duration: var(--dur-3); animation-timing-function: var(--ease); }
+::view-transition-new(*.sxk):only-child { animation: var(--dur-2) ease both fade; animation-delay: var(--dur-2); }
+::view-transition-old(*.sxk):only-child { animation: var(--dur-1) ease-out both reverse fade; }
+html.pt-del::view-transition-group(*.sxk) { animation-delay: var(--dur-1); }
+
+@media (max-width: 600px) {
+  .sx-thread:not(.sx-thread--flat) .sx-head h3 { font-size: var(--t-body); }
+  .sx-emo__grid { grid-template-columns: repeat(8, 1fr); }
+  .sx-e { height: 40px; }
+  .msg__acts { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg__rx .sx-chip, .sx-cell, .chat__reply { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) { .msg__acts { background: #2c2c2e; } }

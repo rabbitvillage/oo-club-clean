@@ -1,0 +1,101 @@
+/* ==========================================================
+   畫布裡編輯用的樣式（業主版-FR-013 查核點 3）：只有 site/canvas.html 載入
+   ----------------------------------------------------------
+   畫布本身是創作者頁（page.css、club.css…）。這裡是疊在上面的那一層（site/js/page-edit.js 的 #pe）：
+   選取的外框與小工具列、列與列之間的「＋」、拖曳時的插入線；還有「編輯時才看得到」的留位（空的欄、還沒有內容的區塊、留白）。
+   畫布在外面被整個縮小（電腦預覽大約八成）。這一層的尺寸都乘上 --pe-k（縮小倍數的倒數，page-edit.js 寫的）：
+   縮小之後看起來才和後台其他地方一樣大（小工具列 34 高、字是 13）。
+   ========================================================== */
+
+html.is-canvas { -webkit-user-select: none; user-select: none; }   /* 拖區塊的時候不要選到字 */
+html.is-canvas .main { position: relative; }
+html.is-canvas .main.has-theme { background: var(--pg-bg); }   /* 捲到頭再往外拉的時候，露出來的也是頁面的底色 */
+html.is-canvas img, html.is-canvas a { -webkit-user-drag: none; user-drag: none; }   /* 圖片與連結不讓瀏覽器自己拖走（拖的是整個區塊） */
+html.is-canvas .cblk { cursor: pointer; border-radius: var(--r-sm); }
+html.is-canvas .cblk.has-bg { border-radius: var(--r-box); }   /* 有底色的區塊：圓角照真的頁面（8），上面那一條是給滑鼠移過去的細框用的 */
+/* 把選中的那一塊捲進畫面的時候（手機上設定欄滑上來之後，查核點 5），上面留小工具列的位置、下面留一點空 */
+html.is-canvas .cblk { scroll-margin: 64px 0 24px; }
+@media (hover: hover) { html.is-canvas .cblk:hover { outline: 1px solid color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 6px; } }
+html.is-canvas .cblk.is-dragged { opacity: .35; }
+html.pe-dragging, html.pe-dragging * { cursor: grabbing !important; }
+html.pe-dragging .cblk:hover { outline: 0; }
+/* 被業主鎖住了（業主版-FR-023；page-edit.js 在 <html> 掛上 pe-locked）：畫布只能看。區塊不像可以按的樣子，空的欄裡那一顆「＋」不顯示 */
+html.pe-locked .cblk { cursor: default; }
+html.pe-locked .cblk:hover { outline: 0; }
+html.pe-locked .cblk__add { display: none; }
+/* 頁首（封面、頭像與名稱、一句話、連結）點了會帶到設定欄的「頁首」 */
+html.is-canvas:not(.pe-locked) :is(.cpage__cover, .creator__head, .cpage__tag, .cpage__links) { cursor: pointer; }
+
+/* 編輯時才有的留位：還沒有內容的區塊、空的欄、留白、分隔線（按得到的範圍大一點） */
+.cblk__hollow { padding: 20px 24px; border-radius: var(--r-box); background: var(--fill); color: var(--ink-3); font-size: var(--t-small); }
+.cpage__cell.is-empty { min-height: 96px; }
+.cblk__add { display: grid; place-items: center; width: 100%; height: 100%; min-height: 96px; border-radius: var(--r-box); color: var(--ink-3);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 14%, transparent); transition: var(--t-ui), box-shadow .15s ease; }
+@media (hover: hover) { .cblk__add:hover { color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 30%, transparent); } }
+.cblk__add .ic { width: 20px; height: 20px; }
+html.is-canvas .cspace { border-radius: var(--r-sm); background: repeating-linear-gradient(135deg, var(--fill) 0 6px, transparent 6px 12px); }
+html.is-canvas .cblk--line { padding: 12px 0; }
+
+/* 疊在上面的那一層：自己不擋滑鼠，裡面的按鈕才擋 */
+.pe { position: absolute; inset: 0; z-index: 30; pointer-events: none; --k: var(--pe-k, 1); }
+.pe__ring { position: absolute; border-radius: calc(6px * var(--k)); outline: calc(2px * var(--k)) solid var(--focus); view-transition-name: pe-ring; }
+.pe__ring[hidden], .pe__bar[hidden], .pe__line[hidden] { display: none; }
+/* 選取換到另一塊：外框與小工具列滑過去 */
+.pe__ring.is-sliding { transition: left var(--dur-3) var(--ease), top var(--dur-3) var(--ease), width var(--dur-3) var(--ease), height var(--dur-3) var(--ease); }
+.pe__bar.is-sliding { transition: left var(--dur-3) var(--ease), top var(--dur-3) var(--ease); }
+/* 小工具列在選取那一塊的上方，剛好是列與列之間「＋」那一條的位置：小工具列要疊在「＋」上面，不然按到的會是看不見的「＋」 */
+.pe__bar { z-index: 2; position: absolute; display: flex; align-items: center; gap: calc(2px * var(--k)); height: calc(34px * var(--k)); padding: 0 calc(4px * var(--k)); border-radius: calc(6px * var(--k));
+  background: rgba(34, 34, 37, .98); color: rgba(255, 255, 255, .92); font-size: calc(13px * var(--k)); line-height: 1; white-space: nowrap; pointer-events: auto; view-transition-name: pe-bar; }
+.pe__name { display: flex; align-items: center; gap: calc(6px * var(--k)); height: 100%; padding: 0 calc(10px * var(--k)) 0 calc(4px * var(--k)); font-weight: 600; cursor: grab; }
+.pe__name .ic { color: rgba(255, 255, 255, .45); }
+.pe__bar > i { width: 1px; height: calc(16px * var(--k)); margin: 0 calc(3px * var(--k)); background: rgba(255, 255, 255, .14); }
+.pe__bar button { display: grid; place-items: center; width: calc(28px * var(--k)); height: calc(28px * var(--k)); border-radius: calc(4px * var(--k)); color: rgba(255, 255, 255, .62); transition: var(--t-ui); }
+@media (hover: hover) { .pe__bar button:hover:not(:disabled) { background: rgba(255, 255, 255, .1); color: #fff; } }
+.pe__bar button:disabled { color: rgba(255, 255, 255, .2); cursor: default; }
+.pe__bar .ic { width: calc(16px * var(--k)); height: calc(16px * var(--k)); }
+
+/* 列與列之間的「＋」：一條細線，中間一顆圓的按鈕。滑鼠移過去才出現；最後面那一顆一直看得到；手指的裝置全部都看得到 */
+.pe__add { position: absolute; display: flex; align-items: center; gap: calc(12px * var(--k)); height: calc(28px * var(--k)); margin-top: calc(-14px * var(--k)); padding: 0; color: var(--ink); opacity: 0; pointer-events: auto; transition: opacity .15s ease; }
+.pe__add::before, .pe__add::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.pe__add span { display: grid; place-items: center; width: calc(28px * var(--k)); height: calc(28px * var(--k)); border-radius: 50%; background: var(--fill-2); transition: var(--t-ui); }
+.pe__add .ic { width: calc(16px * var(--k)); height: calc(16px * var(--k)); }
+.pe__add.is-last, .pe__add:focus-visible { opacity: 1; }
+@media (hover: hover) { .pe__add:hover { opacity: 1; } }
+@media (hover: none) { .pe__add { opacity: 1; } }
+.pe__add:active span { scale: .94; }
+html.pe-dragging .pe__add { opacity: 0; pointer-events: none; }
+
+/* 拖曳：插入線、跟著游標的小標籤 */
+.pe__line { position: absolute; height: calc(3px * var(--k)); margin-top: calc(-1.5px * var(--k)); border-radius: 99px; background: var(--focus); }
+.pe__chip { position: fixed; z-index: 40; padding: calc(6px * var(--pe-k, 1)) calc(10px * var(--pe-k, 1)); border-radius: calc(6px * var(--pe-k, 1)); background: rgba(34, 34, 37, .98); color: rgba(255, 255, 255, .92);
+  font-size: calc(13px * var(--pe-k, 1)); font-weight: 600; line-height: 1; white-space: nowrap; pointer-events: none; }
+
+/* 過場：只換顏色、大小都不變（套一組現成的顏色、區塊的底色換成另一個顏色，查核點 4）。整個畫面當成一張，從舊的顏色淡到新的：
+   這一次每一樣東西都不用自己的形變名字（creator.js 在 <html> 掛上 pe-plain），不然每一塊各換各的，字會比底色先變 */
+html.pe-plain *, html.pe-plain *::before, html.pe-plain *::after { view-transition-name: none !important; }
+html.pe-plain::view-transition-old(root), html.pe-plain::view-transition-new(root) { animation-duration: var(--dur-3); }
+
+/* 過場：整份內容換掉（放棄草稿、把舊的版本放回草稿、載入最新的；查核點 5）。新舊兩份可能差很多（字、區塊、顏色都可能不一樣），
+   交疊著淡會看到兩份字疊在一起，讓每一塊各自移動又會「區塊先變成新的顏色、底色才跟上」。
+   所以整張卡片當成一張：舊的先淡出、新的再淡入，不疊在一起；卡片後面的底色（整頁的背景色）同時從舊的淡到新的 */
+html.pe-swap *, html.pe-swap *::before, html.pe-swap *::after { view-transition-name: none !important; }
+html.pe-swap .cpage { view-transition-name: pe-card !important; }
+::view-transition-old(pe-card) { animation: var(--dur-1) ease both reverse fade; }
+::view-transition-new(pe-card) { animation: var(--dur-2) ease var(--dur-1) both fade; }
+
+/* 過場：加、刪、搬移區塊。每一塊只拿新的那一張去移動（不做新舊交疊）；新出現的淡入、不見的淡出。
+   外框與小工具列跟著被選的那一塊滑過去；外框的大小跟著變 */
+::view-transition-old(*.blk) { animation: none; opacity: 0; }
+::view-transition-new(*.blk) { animation: none; }
+::view-transition-new(*.blk):only-child { animation: var(--dur-3) var(--ease) both vt-in; }
+::view-transition-old(*.blk):only-child { opacity: 1; animation: var(--dur-2) ease both vt-out; }
+/* 區塊加上、拿掉底色的那一次（多了、少了一圈內距，裡面的字都移了位置）：那一塊舊的先淡出、新的再淡入，不疊在一起；
+   它的外框照樣滑到新的大小，下面的區塊照樣滑過去（site/js/page-view.js 在那一塊多掛一個 blk-fade） */
+::view-transition-old(*.blk-fade) { display: block; animation: var(--dur-1) ease both reverse fade; }
+::view-transition-new(*.blk-fade) { animation: var(--dur-2) ease var(--dur-1) both fade; }
+::view-transition-group(pe-ring), ::view-transition-group(pe-bar) { z-index: 6; }
+::view-transition-old(pe-ring), ::view-transition-old(pe-bar) { animation: none; opacity: 0; }
+::view-transition-new(pe-ring) { animation: none; width: 100%; height: 100%; }
+::view-transition-new(pe-bar) { animation: none; }
+::view-transition-new(pe-ring):only-child, ::view-transition-new(pe-bar):only-child { animation: var(--dur-2) ease both fade; }
+::view-transition-old(pe-ring):only-child, ::view-transition-old(pe-bar):only-child { opacity: 1; animation: var(--dur-1) ease both reverse fade; }

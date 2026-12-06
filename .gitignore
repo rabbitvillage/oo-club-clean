@@ -1,0 +1,39 @@
+# Secrets / local config (secrets live in the macOS Keychain, never in files)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and build output
+node_modules/
+point/node_modules/
+.cloudflare/
+.wrangler/
+crm/target/
+crm/build/
+target/
+apps/*.app/
+
+# Local-only data: dev databases, simulated R2, screenshots, experiments
+.local/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Screenshots / recordings produced by tests (--shots) and tutorial tools
+Docs/preview/
+Docs/教學影片/
+
+# Editor / agent local config
+.claude/
+
+# Backups
+*.bak
+*.before-*
+*-backup-*
+
+# macOS
+.DS_Store
+._*
